@@ -27,7 +27,7 @@ class dashboardController extends Controller
                 'jumlah_izin_sakit' => MappingShift::where('tanggal', $tgl_skrg)->where('status_absen', 'Izin Sakit')->count(),
                 'jumlah_izin_telat' => MappingShift::where('tanggal', $tgl_skrg)->where('status_absen', 'Izin Terlambat')->count(),
                 'jumlah_izin_pulang_cepat' => MappingShift::where('tanggal', $tgl_skrg)->where('status_absen', 'Izin Pulang Cepat')->count(),
-                'jumlah_karyawan_lembur' => Lembur::where('tanggal', $tgl_skrg)->count(),
+                'jumlah_karyawan_lembur' => Lembur::where('tanggal', $tgl_skrg)->groupBy('user_id')->select('user_id')->get()->count(),
             ]);
         } else {
             $user_login = auth()->user()->id;

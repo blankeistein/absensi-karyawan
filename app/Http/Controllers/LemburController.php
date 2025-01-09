@@ -42,7 +42,7 @@ class LemburController extends Controller
         } else {
             return view('lembur.indexuser2', [
                 'title' => 'Absen Lembur',
-                'lembur' => Lembur::where('user_id', $user_login)->where('tanggal', $tglskrg)->first()
+                'lembur' => Lembur::where('user_id', $user_login)->where('tanggal', $tglskrg)->get(),
             ]);
         }
     }

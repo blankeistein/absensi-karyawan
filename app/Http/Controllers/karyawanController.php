@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Imports\UsersImport;
 use App\Models\Golongan;
 use App\Models\Payroll;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -278,15 +279,24 @@ class karyawanController extends Controller
 
     public function deleteKaryawan($id)
     {
-        $delete = User::find($id);
-        MappingShift::where('user_id', $id)->delete();
-        Lembur::where('user_id', $id)->delete();
-        Cuti::where('user_id', $id)->delete();
-        Sip::where('user_id', $id)->delete();
-        Payroll::where('user_id', $id)->delete();
-        Storage::delete($delete->foto_karyawan);
-        $delete->delete();
-        return redirect('/pegawai')->with('success', 'Data Berhasil di Delete');
+        try {
+            DB::beginTransaction();
+
+            $delete = User::find($id);
+            MappingShift::where('user_id', $id)->delete();
+            Lembur::where('user_id', $id)->delete();
+            Cuti::where('user_id', $id)->delete();
+            Sip::where('user_id', $id)->delete();
+            Payroll::where('user_id', $id)->delete();
+            Storage::delete($delete->foto_karyawan);
+            $delete->delete();
+
+            DB::commit();
+            return redirect('/pegawai')->with('success', 'Data Berhasil di Delete');
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect('/pegawai')->withError('Gagal menghapus pegawai');
+        }
     }
 
     public function editpassword($id)
