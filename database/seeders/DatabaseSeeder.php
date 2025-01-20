@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Admin',
             'email' => 'admin@admin.com',
-            'telepon' => '081234567890',
+            'telepon' => '',
             'username' => 'admin',
             'password' => bcrypt('123456'),
             'tgl_lahir' => date('Y-m-d'),
@@ -46,7 +46,6 @@ class DatabaseSeeder extends Seeder
             'is_admin' => 'admin',
             'jabatan_id' => '1',
             'lokasi_id' => '1',
-            'rekening' => '7910123123',
             'gaji_pokok' => 0,
             'makan_transport' => 0,
             'lembur' => 0,
@@ -60,8 +59,6 @@ class DatabaseSeeder extends Seeder
             'pinjaman' => 0,
         ]);
 
-        User::factory(10)->create();
-
         Jabatan::create([
             'nama_jabatan' => 'Admin',
             'manager' => '1'
@@ -70,7 +67,6 @@ class DatabaseSeeder extends Seeder
         Jabatan::create([
             'nama_jabatan' => 'Karyawan'
         ]);
-
 
         Golongan::create([
             'name' => 'DIREKSI'
@@ -87,7 +83,6 @@ class DatabaseSeeder extends Seeder
         Golongan::create([
             'name' => 'PELAKSANA'
         ]);
-
 
         Shift::create([
             'nama_shift' => "Libur",
@@ -144,33 +139,6 @@ class DatabaseSeeder extends Seeder
             'tunjangan_makan' => '30000.00',
             'tunjangan_transport' => '20000.00'
         ]);
-
-        // Attach shift
-        $users = User::all();
-
-        for ($i = 1; $i < 31; $i++) {
-            foreach ($users as $user) {
-                MappingShift::create([
-                    'user_id' => $user->id,
-                    'shift_id' => 2,
-                    'tanggal' => '2024-09-' . str_pad($i, 2, '0', STR_PAD_LEFT),
-                    'jam_absen' => '07:58',
-                    'telat' => 0,
-                    'lat_absen' => '-6.3707314',
-                    'long_absen' => '106.8138057',
-                    'jarak_masuk' => 0,
-                    'foto_jam_absen' => 'foto_jam_absen/61LJSfwFdUQNnfDEGlBRQ7ZJU57Tgt4977Ec7E6D.png',
-                    'jam_pulang' => '12:50',
-                    'lat_pulang' => '-6.3707314',
-                    'long_pulang' => '106.8138057',
-                    'jarak_pulang' => 0,
-                    'pulang_cepat' => 15000,
-                    'foto_jam_pulang' => 'foto_jam_absen/61LJSfwFdUQNnfDEGlBRQ7ZJU57Tgt4977Ec7E6D.png',
-                    'status_absen' => 'Masuk',
-                    'lock_location' => 1,
-                ]);
-            }
-        }
 
         Tunjangan::create([
             'golongan_id' => 3,
