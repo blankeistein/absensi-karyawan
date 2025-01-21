@@ -138,11 +138,12 @@ class AbsenController extends Controller
                 ]);
             }
 
-            MappingShift::where('id', $id)->update($validatedData);
+            if (isset($id)) {
+                MappingShift::findOrFail($id)->update($validatedData);
+            } else {
+                MappingShift::insert($validatedData);
+            }
 
-            // $request->session()->flash('success', 'Berhasil Absen Masuk');
-
-            // return redirect('/absen');
             return redirect('/dashboard')->with('success', 'Berhasil Absen Masuk');;
         }
     }

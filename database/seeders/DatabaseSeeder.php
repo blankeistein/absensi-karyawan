@@ -59,6 +59,38 @@ class DatabaseSeeder extends Seeder
             'pinjaman' => 0,
         ]);
 
+        User::create([
+            'name' => 'Pegawai 1',
+            'email' => 'dyah@gmail.com',
+            'telepon' => '',
+            'username' => 'dyah',
+            'password' => bcrypt('123456'),
+            'tgl_lahir' => date('Y-m-d'),
+            'gender' => 'Perempuan',
+            'tgl_join' => '2000-12-26',
+            'status_nikah' => 'Belum Menikah',
+            'alamat' => 'Jl Patimmura',
+            'izin_sakit' => '0',
+            'izin_cuti' => '0',
+            'izin_lainnya' => '0',
+            'izin_telat' => '0',
+            'izin_pulang_cepat' => '0',
+            'is_admin' => 'user',
+            'jabatan_id' => '1',
+            'lokasi_id' => '1',
+            'gaji_pokok' => 0,
+            'makan_transport' => 0,
+            'lembur' => 0,
+            'tunjangan' => 0,
+            'tunjangan_jabatan' => 0,
+            'bonus' => 0,
+            'sakit' => 0,
+            'izin' => 0,
+            'terlambat' => 0,
+            'alpha' => 0,
+            'pinjaman' => 0,
+        ]);
+
         Jabatan::create([
             'nama_jabatan' => 'Admin',
             'manager' => '1'
