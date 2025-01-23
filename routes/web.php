@@ -254,7 +254,9 @@ Route::put('/pajak-pph21/{id}/update', [PajakController::class, 'update'])->midd
 Route::delete('/pajak-pph21/{id}/delete', [PajakController::class, 'delete'])->middleware('admin');
 
 Route::get('/data-absen/export', [AbsenController::class, 'exportDataAbsen'])->middleware('admin');
-
+// Route::get('/absen', function () {
+//   return view('absen');
+// });
 // Route::get('/reset', function () {
 //     Artisan::call('optimize');
 //     Artisan::call('config:cache');
