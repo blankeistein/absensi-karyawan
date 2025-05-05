@@ -25,7 +25,7 @@ class LemburController extends Controller
                 $jam_keluar = $l->jam_keluar;
             }
         } else {
-            $jam_keluar = "-";
+            $jam_keluar = now();
         }
 
         if ($jam_keluar == null) {
@@ -42,7 +42,7 @@ class LemburController extends Controller
         } else {
             return view('lembur.indexuser2', [
                 'title' => 'Absen Lembur',
-                'lembur' => Lembur::where('user_id', $user_login)->where('tanggal', $tglskrg)->get(),
+                'lembur' => Lembur::where('user_id', $user_login)->where('tanggal', $tanggal)->get(),
             ]);
         }
     }
@@ -220,7 +220,7 @@ class LemburController extends Controller
     {
         date_default_timezone_set('Asia/Jakarta');
         $tglskrg = date('Y-m-d');
-        $data_lembur = Lembur::where('tanggal', $tglskrg)->where('user_id', auth()->user()->id);
+        $data_lembur = Lembur::where('user_id', auth()->user()->id)->orderBy('tanggal');
         if ($request["mulai"] == null) {
             $request["mulai"] = $request["akhir"];
         }

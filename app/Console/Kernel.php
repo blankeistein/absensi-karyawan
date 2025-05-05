@@ -20,8 +20,8 @@ class Kernel extends ConsoleKernel
         // $schedule->command('kirim:email2')->weekly()->mondays()->at('07:00')->timezone('Asia/Jakarta');
         // $schedule->command('reset:cuti')->dailyAt('07:00')->timezone('Asia/Jakarta');
         // $schedule->command('create:shift')->monthly()->timezone('Asia/Jakarta');
-        $schedule->command('mappingshift:insert')->monthlyOn(25, '00:00')->timezone('Asia/Jakarta')->sendOutputTo(Storage::path("cron/InsertMappingShift.log"));
-        $schedule->command('eventkalender:update')->yearlyOn(12, 1, '00:00')->timezone('Asia/Jakarta');
+        $schedule->command('mappingshift:insert')->monthlyOn(25);
+        $schedule->command('eventkalender:update')->yearlyOn(12, 1, '00:00');
     }
 
     /**
