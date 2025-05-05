@@ -95,7 +95,7 @@ Route::get('/menu', [dashboardController::class, 'menu'])->middleware('auth');
 
 Route::get('/my-location', [AbsenController::class, 'myLocation'])->middleware('auth');
 
-Route::put('/absen/masuk/{id}', [AbsenController::class, 'absenMasuk'])->middleware('auth');
+Route::put('/absen/masuk/{id?}', [AbsenController::class, 'absenMasuk'])->middleware('auth');
 Route::put('/dinas-luar/masuk/{id}', [DinasLuar::class, 'absenMasukDinas'])->middleware('auth');
 
 Route::put('/absen/pulang/{id}', [AbsenController::class, 'absenPulang'])->middleware('auth');
@@ -254,7 +254,9 @@ Route::put('/pajak-pph21/{id}/update', [PajakController::class, 'update'])->midd
 Route::delete('/pajak-pph21/{id}/delete', [PajakController::class, 'delete'])->middleware('admin');
 
 Route::get('/data-absen/export', [AbsenController::class, 'exportDataAbsen'])->middleware('admin');
-
+// Route::get('/absen', function () {
+//   return view('absen');
+// });
 // Route::get('/reset', function () {
 //     Artisan::call('optimize');
 //     Artisan::call('config:cache');

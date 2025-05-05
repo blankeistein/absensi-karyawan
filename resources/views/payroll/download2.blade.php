@@ -138,31 +138,31 @@
   </style>
 </head>
 @php
-if ($data->bulan == 1) {
-$bulan = "Januari";
-} elseif ($data->bulan == 2) {
-$bulan = "Februari";
-} elseif ($data->bulan == 3) {
-$bulan = "Maret";
-} elseif ($data->bulan == 4) {
-$bulan = "April";
-} elseif ($data->bulan == 5) {
-$bulan = "Mei";
-} elseif ($data->bulan == 6) {
-$bulan = "Juni";
-} elseif ($data->bulan == 7) {
-$bulan = "Juli";
-} elseif ($data->bulan == 8) {
-$bulan = "Agustus";
-} elseif ($data->bulan == 9) {
-$bulan = "September";
-} elseif ($data->bulan == 10) {
-$bulan = "Oktober";
-} elseif ($data->bulan == 11) {
-$bulan = "November";
-} else {
-$bulan = "Desember";
-}
+  if ($data->bulan == 1) {
+      $bulan = 'Januari';
+  } elseif ($data->bulan == 2) {
+      $bulan = 'Februari';
+  } elseif ($data->bulan == 3) {
+      $bulan = 'Maret';
+  } elseif ($data->bulan == 4) {
+      $bulan = 'April';
+  } elseif ($data->bulan == 5) {
+      $bulan = 'Mei';
+  } elseif ($data->bulan == 6) {
+      $bulan = 'Juni';
+  } elseif ($data->bulan == 7) {
+      $bulan = 'Juli';
+  } elseif ($data->bulan == 8) {
+      $bulan = 'Agustus';
+  } elseif ($data->bulan == 9) {
+      $bulan = 'September';
+  } elseif ($data->bulan == 10) {
+      $bulan = 'Oktober';
+  } elseif ($data->bulan == 11) {
+      $bulan = 'November';
+  } else {
+      $bulan = 'Desember';
+  }
 @endphp
 
 <body>
@@ -173,7 +173,7 @@ $bulan = "Desember";
           <h2>PT. BUMILAWU AMARTA SENTOSA</h2>
         </div>
         <div class="company-logo">
-          <h2>MOJOSEMI FOREST PARK</h2>
+          <h2>DIGVISI</h2>
           <p>Jl. Raya Sarangan - Cemoro Sewu KM.5 Magetan - Jawa Timur</p>
           <p>Phone/WA: 0351 - 4488 443, 081233194008</p>
           <p>Email: mojosamiforestpark@gmail.com</p>
@@ -190,7 +190,7 @@ $bulan = "Desember";
       <table>
         <tr>
           <td><strong>Nomor Induk Karyawan</strong></td>
-          <td>: {{ ($data->User->nik) ? $data->User->nik : "-" }}</td>
+          <td>: {{ $data->User->nik ? $data->User->nik : '-' }}</td>
         </tr>
         <tr>
           <td><strong>Nama</strong></td>
@@ -249,7 +249,7 @@ $bulan = "Desember";
               <tr>
                 <td>Bayar Pinjaman</td>
                 <td>:</td>
-                <td>Rp. {{ ($data->bayar_pinjaman) ? number_format($data->bayar_pinjaman) : "-" }}</td>
+                <td>Rp. {{ $data->bayar_pinjaman ? number_format($data->bayar_pinjaman) : '-' }}</td>
               </tr>
               <tr>
                 <td>Potongan Kehadiran</td>
