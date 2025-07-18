@@ -73,38 +73,38 @@
     <h3>B21 Digital Printing</h3>
     <span style="font-size: 12px">Jl Belitung 2 no 1 GKB Gresik</span>
     <br>
-    <span style="font-size: 12px">admin@gmail.com - (085100323335)</span>
+    <span style="font-size: 12px">mojosemiforestpark@gmail.com - (085100323335)</span>
     <hr>
     <center>
       <div class="header">Slip Gaji</div>
     </center>
 
     @php
-      if ($data->bulan == 1) {
-          $bulan = 'Januari';
-      } elseif ($data->bulan == 2) {
-          $bulan = 'Februari';
-      } elseif ($data->bulan == 3) {
-          $bulan = 'Maret';
-      } elseif ($data->bulan == 4) {
-          $bulan = 'April';
-      } elseif ($data->bulan == 5) {
-          $bulan = 'Mei';
-      } elseif ($data->bulan == 6) {
-          $bulan = 'Juni';
-      } elseif ($data->bulan == 7) {
-          $bulan = 'Juli';
-      } elseif ($data->bulan == 8) {
-          $bulan = 'Agustus';
-      } elseif ($data->bulan == 9) {
-          $bulan = 'September';
-      } elseif ($data->bulan == 10) {
-          $bulan = 'Oktober';
-      } elseif ($data->bulan == 11) {
-          $bulan = 'November';
-      } else {
-          $bulan = 'Desember';
-      }
+    if ($data->bulan == 1) {
+    $bulan = "Januari";
+    } elseif ($data->bulan == 2) {
+    $bulan = "Februari";
+    } elseif ($data->bulan == 3) {
+    $bulan = "Maret";
+    } elseif ($data->bulan == 4) {
+    $bulan = "April";
+    } elseif ($data->bulan == 5) {
+    $bulan = "Mei";
+    } elseif ($data->bulan == 6) {
+    $bulan = "Juni";
+    } elseif ($data->bulan == 7) {
+    $bulan = "Juli";
+    } elseif ($data->bulan == 8) {
+    $bulan = "Agustus";
+    } elseif ($data->bulan == 9) {
+    $bulan = "September";
+    } elseif ($data->bulan == 10) {
+    $bulan = "Oktober";
+    } elseif ($data->bulan == 11) {
+    $bulan = "November";
+    } else {
+    $bulan = "Desember";
+    }
     @endphp
     <div class="row">
       <div class="col">
@@ -278,8 +278,8 @@
           <td style="padding-left: 10px; padding-right: 10px">:</td>
           <td style="padding-left: 10px; padding-right: 10px"></td>
           <td style="padding-left: 10px; padding-right: 10px"></td>
-          <td style="padding-left: 10px; padding-right: 10px; font-weight: bold; border: 1px solid #000;">Rp
-            {{ number_format($data->grand_total) }}</td>
+          <td style="padding-left: 10px; padding-right: 10px; font-weight: bold; border: 1px solid #000;">Rp {{
+            number_format($data->grand_total) }}</td>
         </tr>
         <br>
         <tr>

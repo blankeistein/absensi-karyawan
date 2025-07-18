@@ -116,8 +116,7 @@
 </div>
 @push('style')
 <style>
-  .fc-day.fc-day-sun,
-  .fc-day.fc-day-sat {
+  .fc-day.fc-day-sun, .fc-day.fc-day-sat {
     background: #ff7c7c;
   }
 

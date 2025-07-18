@@ -67,7 +67,7 @@
     .webcam {
       border-radius: 100%;
       overflow: hidden;
-      border: 6px solid #4f74f8;
+      border: 6px solid #62a741;
       width: 300px !important;
       height: 300px !important;
       position: relative;

@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use App\Events\NotifApproval;
 use App\Exports\AbsensiExport;
 use Exception;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -24,7 +23,7 @@ class AbsenController extends Controller
     {
         date_default_timezone_set('Asia/Jakarta');
         $user_login = auth()->user()->id;
-        $tanggal = '';
+        $tanggal = "";
         $tglskrg = date('Y-m-d');
         $tglkmrn = date('Y-m-d', strtotime('-1 days'));
         $mapping_shift = MappingShift::where('user_id', $user_login)->where('tanggal', $tglkmrn)->get();
@@ -34,8 +33,8 @@ class AbsenController extends Controller
                 $jam_pulang = $mp->jam_pulang;
             }
         } else {
-            $jam_absen = '-';
-            $jam_pulang = '-';
+            $jam_absen = "-";
+            $jam_pulang = "-";
         }
         if ($jam_absen != null && $jam_pulang == null) {
             $tanggal = $tglkmrn;
@@ -49,104 +48,101 @@ class AbsenController extends Controller
                 'shift_karyawan' => MappingShift::where('user_id', $user_login)->where('tanggal', $tanggal)->first()
             ]);
         } else {
-            $jam_kerja = MappingShift::select('user_id', 'tanggal', DB::raw('SUM(TIME_TO_SEC(TIMEDIFF(jam_pulang, jam_absen)) / 60) as total_minutes'))
-                ->groupBy('user_id', 'tanggal')
-                ->where('user_id', $user_login)
-                ->where('tanggal', $tanggal)
-                ->get();
-
             return view('absen.indexUser2', [
                 'title' => 'Absen',
-                'shift_karyawan' => MappingShift::where('user_id', $user_login)->where('tanggal', $tanggal)->orderBy('id', 'desc')->first(),
-                'jam_kerja' => $jam_kerja[0]->total_minutes,
+                'shift_karyawan' => MappingShift::where('user_id', $user_login)->where('tanggal', $tanggal)->first()
             ]);
         }
     }
 
     public function myLocation(Request $request)
     {
-        return redirect('maps/' . $request['lat'] . '/' . $request['long'] . '/' . $request['userid']);
+        return redirect('maps/' . $request["lat"] . '/' . $request['long'] . '/' . $request['userid']);
     }
 
-    public function absenMasuk(Request $request, $id = null)
+    public function absenMasuk(Request $request, $id)
     {
-
         date_default_timezone_set('Asia/Jakarta');
-        $request->validate([
-            'lat_absen' => 'required',
-            'long_absen' => 'required',
-            'foto_jam_absen' => 'required'
-        ], [
-            'lat_absen.required' => 'Lokasi tidak valid',
-            'long_absen.required' => 'Lokasi tidak valid'
-        ]);
 
         $lat_kantor = auth()->user()->Lokasi->lat_kantor;
         $long_kantor = auth()->user()->Lokasi->long_kantor;
         $radius = auth()->user()->Lokasi->radius;
         $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
 
-        $lat = floatval($request['lat_absen']);
-        $long = floatval($request['long_absen']);
+        if ($request["lat_absen"] == NULL || $request["long_absen"] == NULL) {
+            $request->session()->flash('error', 'Lokasi mu tidak valid');
 
+            return redirect('/absen');
+        }
 
-        $jarak_masuk = $this->distance($lat, $long, $lat_kantor, $long_kantor, 'K') * 1000;
-        $jam_absen = date('H:i');
+        $lat = floatval($request["lat_absen"]);
+        $long = floatval($request["long_absen"]);
+
+        $request["jarak_masuk"] = $this->distance($lat, $long, $lat_kantor, $long_kantor, "K") * 1000;
+
+        $request["jam_absen"] = date('H:i');
 
         $mapping_shift = MappingShift::find($id);
 
-        if ($jarak_masuk > $radius && $mapping_shift && $mapping_shift->lock_location == 1) {
+        if ($request["jarak_masuk"] > $radius && $mapping_shift->lock_location == 1) {
             Alert::error('Diluar Jangkauan', 'Lokasi Anda Diluar Radius ' . $nama_lokasi);
             return redirect('/absen');
         } else {
-            $foto_jam_absen = $request['foto_jam_absen'];
+            $foto_jam_absen = $request["foto_jam_absen"];
 
-            $image_parts = explode(';base64,', $foto_jam_absen);
+            $image_parts = explode(";base64,", $foto_jam_absen);
 
             $image_base64 = base64_decode($image_parts[1]);
-            $foto_absen = 'foto_jam_absen/' . uniqid() . '.png';
+            $fileName = 'foto_jam_absen/' . uniqid() . '.png';
 
-            Storage::put($foto_absen, $image_base64);
+            Storage::put($fileName, $image_base64);
 
-            if ($mapping_shift) {
-                $tanggal = $mapping_shift->tanggal;
-                $shift = $mapping_shift->Shift->jam_masuk ?? now()->fomart('H:i');
-            } else {
-                $tanggal = now()->format('Y-m-d');
-                $shift = now()->format('H:i');
-            }
-            $tgl_skrg = date('Y-m-d');
+            $request["foto_jam_absen"] = $fileName;
+
+            $request["status_absen"] = "Masuk";
+
+            $shift = $mapping_shift->Shift->jam_masuk;
+            $tanggal = $mapping_shift->tanggal;
+
+            $tgl_skrg = date("Y-m-d");
 
             $awal  = strtotime($tanggal . $shift);
-            $akhir = strtotime($tgl_skrg . $jam_absen);
-            $telat  = $akhir - $awal;
+            $akhir = strtotime($tgl_skrg . $request["jam_absen"]);
+            $diff  = $akhir - $awal;
 
-            if ($id) {
-                MappingShift::findOrFail($id)->update([
-                    'jam_absen' => $jam_absen,
-                    'telat' => $telat <= 0 ? 0 : $telat,
-                    'foto_jam_absen' => $foto_absen,
-                    'lat_absen' => $request['lat_absen'],
-                    'long_absen' => $request['long_absen'],
-                    'jarak_masuk' => $jarak_masuk,
-                    'status_absen' => 'Masuk',
+            if ($diff <= 0) {
+                $request["telat"] = 0;
+            } else {
+                $request["telat"] = $diff;
+            }
+
+            if ($mapping_shift->lock_location == 1) {
+                $validatedData = $request->validate([
+                    'jam_absen' => 'required',
+                    'telat' => 'nullable',
+                    'foto_jam_absen' => 'required',
+                    'lat_absen' => 'required',
+                    'long_absen' => 'required',
+                    'jarak_masuk' => 'required',
+                    'status_absen' => 'required'
                 ]);
             } else {
-                MappingShift::insert([
-                    'user_id' => auth()->user()->id,
-                    'tanggal' => now()->format('Y-m-d'),
-                    'jam_absen' => $jam_absen,
-                    'telat' => $telat <= 0 ? 0 : $telat,
-                    'foto_jam_absen' => $foto_absen,
-                    'lat_absen' => $request['lat_absen'],
-                    'long_absen' => $request['long_absen'],
-                    'jarak_masuk' => $jarak_masuk,
-                    'status_absen' => 'Masuk',
-                    'lock_location' => null,
-                    'pulang_cepat' => 'pulang_cepat'
+                $validatedData = $request->validate([
+                    'jam_absen' => 'required',
+                    'telat' => 'nullable',
+                    'foto_jam_absen' => 'required',
+                    'lat_absen' => 'required',
+                    'long_absen' => 'required',
+                    'jarak_masuk' => 'required',
+                    'status_absen' => 'required'
                 ]);
             }
 
+            MappingShift::where('id', $id)->update($validatedData);
+
+            // $request->session()->flash('success', 'Berhasil Absen Masuk');
+
+            // return redirect('/absen');
             return redirect('/dashboard')->with('success', 'Berhasil Absen Masuk');;
         }
     }
@@ -154,45 +150,46 @@ class AbsenController extends Controller
     public function absenPulang(Request $request, $id)
     {
         date_default_timezone_set('Asia/Jakarta');
-        $request->validate([
-            'lat_pulang' => 'required',
-            'long_pulang' => 'required',
-            'foto_jam_pulang' => 'required'
-        ], [
-            'lat_pulang.required' => 'Lokasi tidak valid',
-            'long_pulang.required' => 'Lokasi tidak valid'
-        ]);
+        $request["jam_pulang"] = date('H:i');
 
         $lat_kantor = auth()->user()->Lokasi->lat_kantor;
         $long_kantor = auth()->user()->Lokasi->long_kantor;
         $radius = auth()->user()->Lokasi->radius;
         $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
 
-        $lat = floatval($request['lat_pulang']);
-        $long = floatval($request['long_pulang']);
+        if ($request["lat_pulang"] == NULL || $request["long_pulang"] == NULL) {
+            $request->session()->flash('error', 'Lokasi mu tidak valid');
 
-        $jarak_pulang = $this->distance($lat, $long, $lat_kantor, $long_kantor, 'K') * 1000;
-        $mapping_shift = MappingShift::findOrFail($id);
+            return redirect('/absen');
+        }
 
-        if ($jarak_pulang > $radius && $mapping_shift->lock_location == 1) {
+        $lat = floatval($request["lat_pulang"]);
+        $long = floatval($request["long_pulang"]);
+
+        $request["jarak_pulang"] = $this->distance($lat, $long, $lat_kantor, $long_kantor, "K") * 1000;
+
+        $mapping_shift = MappingShift::find($id);
+
+        if ($request["jarak_pulang"] > $radius && $mapping_shift->lock_location == 1) {
             Alert::error('Diluar Jangkauan', 'Lokasi Anda Diluar Radius ' . $nama_lokasi);
             return redirect('/absen');
         } else {
-            $foto_jam_pulang = $request['foto_jam_pulang'];
+            $foto_jam_pulang = $request["foto_jam_pulang"];
 
-            $image_parts = explode(';base64,', $foto_jam_pulang);
+            $image_parts = explode(";base64,", $foto_jam_pulang);
 
             $image_base64 = base64_decode($image_parts[1]);
             $fileName = 'foto_jam_pulang/' . uniqid() . '.png';
 
             Storage::put($fileName, $image_base64);
 
-            $shiftmasuk = $mapping_shift->Shift->jam_masuk ?? $mapping_shift->jam_absen;
-            $shiftpulang = $mapping_shift->Shift->jam_keluar ?? now()->format('H:i');
+            $request["foto_jam_pulang"] = $fileName;
 
+
+            $shiftmasuk = $mapping_shift->Shift->jam_masuk;
+            $shiftpulang = $mapping_shift->Shift->jam_keluar;
             $tanggal = $mapping_shift->tanggal;
-
-            $new_tanggal = '';
+            $new_tanggal = "";
             $timeMasuk = strtotime($shiftmasuk);
             $timePulang = strtotime($shiftpulang);
 
@@ -203,21 +200,40 @@ class AbsenController extends Controller
                 $new_tanggal = $tanggal;
             }
 
-            $jam_pulang = date('H:i');
-            $tgl_skrg = date('Y-m-d');
+            $tgl_skrg = date("Y-m-d");
 
             $akhir = strtotime($new_tanggal . $shiftpulang);
-            $awal  = strtotime($tgl_skrg . $jam_pulang);
+            $awal  = strtotime($tgl_skrg . $request["jam_pulang"]);
             $diff  = $akhir - $awal;
 
-            $mapping_shift->update([
-                'jam_pulang' => $jam_pulang,
-                'foto_jam_pulang' => $fileName,
-                'lat_pulang' => $request['lat_pulang'],
-                'long_pulang' => $request['long_pulang'],
-                'pulang_cepat' => $diff <= 0 ? 0 : $diff,
-                'jarak_pulang' => $jarak_pulang
-            ]);
+            if ($diff <= 0) {
+                $request["pulang_cepat"] = 0;
+            } else {
+                $request["pulang_cepat"] = $diff;
+            }
+
+            if ($mapping_shift->lock_location == 1) {
+                $validatedData = $request->validate([
+                    'jam_pulang' => 'required',
+                    'foto_jam_pulang' => 'required',
+                    'lat_pulang' => 'required',
+                    'long_pulang' => 'required',
+                    'pulang_cepat' => 'required',
+                    'jarak_pulang' => 'required'
+                ]);
+            } else {
+                $validatedData = $request->validate([
+                    'jam_pulang' => 'required',
+                    'foto_jam_pulang' => 'required',
+                    'lat_pulang' => 'required',
+                    'long_pulang' => 'required',
+                    'pulang_cepat' => 'required',
+                    // 'keterangan_pulang' => 'required',
+                    'jarak_pulang' => 'required'
+                ]);
+            }
+
+            MappingShift::where('id', $id)->update($validatedData);
 
             return redirect('/absen')->with('success', 'Berhasil Absen Pulang');
         }
@@ -232,9 +248,9 @@ class AbsenController extends Controller
         $miles = $dist * 60 * 1.1515;
         $unit = strtoupper($unit);
 
-        if ($unit == 'K') {
+        if ($unit == "K") {
             return ($miles * 1.609344);
-        } else if ($unit == 'N') {
+        } else if ($unit == "N") {
             return ($miles * 0.8684);
         } else {
             return $miles;
@@ -300,46 +316,49 @@ class AbsenController extends Controller
     public function prosesEditMasuk(Request $request, $id)
     {
         date_default_timezone_set('Asia/Jakarta');
-        $request->validate([
-            'jam_absen' => 'required',
-            'lat_absen' => 'required',
-            'long_absen' => 'required',
-            'status_absen' => 'required'
-        ]);
 
-        $mapping_shift = MappingShift::findOrFail($id);
+        $mapping_shift = MappingShift::where('id', $id)->get();
 
-        $shift = $mapping_shift->Shift->jam_masuk ?? $mapping_shift->jam_absen;
-        $tanggal = $mapping_shift->tanggal;
-        $user_id = $mapping_shift->user_id;
+        foreach ($mapping_shift as $mp) {
+            $shift = $mp->Shift->jam_masuk;
+            $tanggal = $mp->tanggal;
+            $user_id = $mp->user_id;
+        }
 
         $awal  = strtotime($tanggal . $shift);
-        $akhir = strtotime($tanggal . $request['jam_absen']);
+        $akhir = strtotime($tanggal . $request["jam_absen"]);
         $diff  = $akhir - $awal;
+
+        if ($diff <= 0) {
+            $request["telat"] = 0;
+        } else {
+            $request["telat"] = $diff;
+        }
 
         $user = User::findOrFail($user_id);
         $lat_kantor = $user->Lokasi->lat_kantor;
         $long_kantor = $user->Lokasi->long_kantor;
 
-        $jarak_masuk = $this->distance($request['lat_absen'], $request['long_absen'], $lat_kantor, $long_kantor, 'K') * 1000;
+        $request["jarak_masuk"] = $this->distance($request["lat_absen"], $request["long_absen"], $lat_kantor, $long_kantor, "K") * 1000;
 
-        $data = [
-            'jam_absen' => $request['jam_absen'],
-            'telat' => $diff <= 0 ? 0 : $diff,
-            'lat_absen' => $request['lat_absen'],
-            'long_absen' => $request['long_absen'],
-            'jarak_masuk' => $jarak_masuk,
-            'status_absen' => $request['status_absen']
-        ];
+        $validatedData = $request->validate([
+            'jam_absen' => 'required',
+            'telat' => 'nullable',
+            'foto_jam_absen' => 'image|max:5000',
+            'lat_absen' => 'required',
+            'long_absen' => 'required',
+            'jarak_masuk' => 'required',
+            'status_absen' => 'required'
+        ]);
 
         if ($request->file('foto_jam_absen')) {
             if ($request->foto_jam_absen_lama) {
                 Storage::delete($request->foto_jam_absen_lama);
             }
-            $data['foto_jam_absen'] = $request->file('foto_jam_absen')->store('foto_jam_absen');
+            $validatedData['foto_jam_absen'] = $request->file('foto_jam_absen')->store('foto_jam_absen');
         }
 
-        $mapping_shift->update($data);
+        MappingShift::where('id', $id)->update($validatedData);
         return redirect('/data-absen')->with('success', 'Berhasil Edit Absen Masuk (Manual)');
     }
 
@@ -357,20 +376,14 @@ class AbsenController extends Controller
 
     public function prosesEditPulang(Request $request, $id)
     {
-        $request->validate([
-            'jam_pulang' => 'required',
-            'lat_pulang' => 'required',
-            'long_pulang' => 'required'
-        ]);
-
-        $mapping_shift = MappingShift::findOrFail($id);
-
-        $shiftmasuk = $mapping_shift->Shift->jam_masuk ?? $mapping_shift->jam_absen;
-        $shiftpulang = $mapping_shift->Shift->jam_keluar ?? $mapping_shift->jam_pulang;
-        $tanggal = $mapping_shift->tanggal;
-        $user_id = $mapping_shift->user_id;
-
-        $new_tanggal = '';
+        $mapping_shift = MappingShift::where('id', $id)->get();
+        foreach ($mapping_shift as $mp) {
+            $shiftmasuk = $mp->Shift->jam_masuk;
+            $shiftpulang = $mp->Shift->jam_keluar;
+            $tanggal = $mp->tanggal;
+            $user_id = $mp->user_id;
+        }
+        $new_tanggal = "";
         $timeMasuk = strtotime($shiftmasuk);
         $timePulang = strtotime($shiftpulang);
 
@@ -382,37 +395,38 @@ class AbsenController extends Controller
         }
 
         $akhir = strtotime($new_tanggal . $shiftpulang);
-        $awal  = strtotime($new_tanggal . $request['jam_pulang']);
+        $awal  = strtotime($new_tanggal . $request["jam_pulang"]);
         $diff  = $akhir - $awal;
 
         if ($diff <= 0) {
-            $request['pulang_cepat'] = 0;
+            $request["pulang_cepat"] = 0;
         } else {
-            $request['pulang_cepat'] = $diff;
+            $request["pulang_cepat"] = $diff;
         }
 
         $user = User::findOrFail($user_id);
         $lat_kantor = $user->Lokasi->lat_kantor;
         $long_kantor = $user->Lokasi->long_kantor;
 
-        $jarak_pulang = $this->distance($request['lat_pulang'], $request['long_pulang'], $lat_kantor, $long_kantor, 'K') * 1000;
+        $request["jarak_pulang"] = $this->distance($request["lat_pulang"], $request["long_pulang"], $lat_kantor, $long_kantor, "K") * 1000;
 
-        $data = [
-            'jam_pulang' => $request['jam_pulang'],
-            'lat_pulang' => $request['lat_pulang'],
-            'long_pulang' => $request['long_pulang'],
-            'pulang_cepat' => $diff <= 0 ? 0 : $diff,
-            'jarak_pulang' => $jarak_pulang
-        ];
+        $validatedData = $request->validate([
+            'jam_pulang' => 'required',
+            'foto_jam_pulang' => 'image|max:5000',
+            'lat_pulang' => 'required',
+            'long_pulang' => 'required',
+            'pulang_cepat' => 'required',
+            'jarak_pulang' => 'required'
+        ]);
 
         if ($request->file('foto_jam_pulang')) {
             if ($request->foto_jam_pulang_lama) {
                 Storage::delete($request->foto_jam_pulang_lama);
             }
-            $data['foto_jam_pulang'] = $request->file('foto_jam_pulang')->store('foto_jam_pulang');
+            $validatedData['foto_jam_pulang'] = $request->file('foto_jam_pulang')->store('foto_jam_pulang');
         }
 
-        $mapping_shift->update($data);
+        MappingShift::where('id', $id)->update($validatedData);
 
         return redirect('/data-absen')->with('success', 'Berhasil Edit Absen Pulang (Manual)');
     }
@@ -432,16 +446,16 @@ class AbsenController extends Controller
         $tglskrg = date('Y-m-d');
         $data_absen = MappingShift::where('tanggal', $tglskrg)->where('user_id', auth()->user()->id);
 
-        if ($request['mulai'] == null) {
-            $request['mulai'] = $request['akhir'];
+        if ($request["mulai"] == null) {
+            $request["mulai"] = $request["akhir"];
         }
 
-        if ($request['akhir'] == null) {
-            $request['akhir'] = $request['mulai'];
+        if ($request["akhir"] == null) {
+            $request["akhir"] = $request["mulai"];
         }
 
-        if ($request['mulai'] && $request['akhir']) {
-            $data_absen = MappingShift::where('user_id', auth()->user()->id)->whereBetween('tanggal', [$request['mulai'], $request['akhir']]);
+        if ($request["mulai"] && $request["akhir"]) {
+            $data_absen = MappingShift::where('user_id', auth()->user()->id)->whereBetween('tanggal', [$request["mulai"], $request["akhir"]]);
         }
 
         if (auth()->user()->is_admin == 'admin') {
@@ -576,7 +590,7 @@ class AbsenController extends Controller
             }
 
             $shiftpulang = $ms->Shift->jam_keluar;
-            $new_tanggal = '';
+            $new_tanggal = "";
             $timeMasuk = strtotime($shiftmasuk);
             $timePulang = strtotime($shiftpulang);
 
