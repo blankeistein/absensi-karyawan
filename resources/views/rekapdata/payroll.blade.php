@@ -1,715 +1,723 @@
 @extends('templates.dashboard')
 @section('isi')
-<div class="row">
+  <div class="row">
     <div class="col-md-12">
-        <div class="card">
-            <form method="post" action="{{ url('/rekap-data/payroll/tambah') }}" enctype="multipart/form-data"
-                class="p-4">
-                @csrf
-                <div class="form-row">
-                    <div class="col mb-4">
-                        <label for="pegawai">Pegawai</label>
-                        <input type="text" class="form-control @error('pegawai') is-invalid @enderror" id="pegawai"
-                            name="pegawai" value="{{ old('pegawai', $user->name) }}" readonly>
-                        @error('pegawai')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                        @enderror
-                        <input type="hidden" name="user_id" value="{{ $user->id }}">
-                        <input type="hidden" name="mulai" value="{{ request('mulai') }}">
-                        <input type="hidden" name="akhir" value="{{ request('akhir') }}">
-                    </div>
-                    @php
-                    $bulan = array(
-                    [
-                    "id" => "1",
-                    "bulan" => "Januari"
-                    ],
-                    [
-                    "id" => "2",
-                    "bulan" => "Februari"
-                    ],
-                    [
-                    "id" => "3",
-                    "bulan" => "Maret"
-                    ],
-                    [
-                    "id" => "4",
-                    "bulan" => "April"
-                    ],
-                    [
-                    "id" => "5",
-                    "bulan" => "Mei"
-                    ],
-                    [
-                    "id" => "6",
-                    "bulan" => "Juni"
-                    ],
-                    [
-                    "id" => "7",
-                    "bulan" => "Juli"
-                    ],
-                    [
-                    "id" => "8",
-                    "bulan" => "Agustus"
-                    ],
-                    [
-                    "id" => "9",
-                    "bulan" => "September"
-                    ],
-                    [
-                    "id" => "10",
-                    "bulan" => "Oktober"
-                    ],
-                    [
-                    "id" => "11",
-                    "bulan" => "November"
-                    ],
-                    [
-                    "id" => "12",
-                    "bulan" => "Desember"
-                    ]);
-                    @endphp
-                    <div class="col mb-4">
-                        @php
-                        $pecah_tanggal = explode("-", $tanggal_mulai);
-                        $tahun_filter = $pecah_tanggal[0];
-                        $bulan_filter = $pecah_tanggal[1];
-                        @endphp
-                        <label for="bulan">Bulan</label>
-                        <select name="bulan" id="bulan"
-                            class="form-control @error('bulan') is-invalid @enderror selectpicker"
-                            data-live-search="true">
-                            <option value="">Pilih Bulan</option>
-                            @foreach ($bulan as $bu)
-                            @if(old('bulan', $bulan_filter) == $bu['id'])
-                            <option value="{{ $bu['id'] }}" selected>{{ $bu['bulan'] }}</option>
-                            @else
-                            <option value="{{ $bu['id'] }}">{{ $bu['bulan'] }}</option>
-                            @endif
-                            @endforeach
-                        </select>
-                        @error('bulan')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                        @enderror
-                    </div>
+      <div class="card">
+        <form method="post" action="{{ url('/rekap-data/payroll/tambah') }}" enctype="multipart/form-data" class="p-4">
+          @csrf
+          <div class="form-row">
+            <div class="col mb-4">
+              <label for="pegawai">Pegawai</label>
+              <input type="text" class="form-control @error('pegawai') is-invalid @enderror" id="pegawai"
+                name="pegawai" value="{{ old('pegawai', $user->name) }}" readonly>
+              @error('pegawai')
+                <div class="invalid-feedback">
+                  {{ $message }}
                 </div>
-                <div class="form-row">
-                    @php
-                    $last = date('Y')-10;
-                    $now = date('Y');
-                    @endphp
-                    <div class="col mb-4">
-                        <label for="tahun">Tahun</label>
-                        <select name="tahun" id="tahun"
-                            class="form-control @error('tahun') is-invalid @enderror selectpicker"
-                            data-live-search="true">
-                            <option value="">Pilih Tahun</option>
-                            @for ($i = $now; $i >= $last; $i--)
-                            @if(old('tahun', $tahun_filter) == $i)
-                            <option value="{{ $i }}" selected>{{ $i }}</option>
-                            @else
-                            <option value="{{ $i }}">{{ $i }}</option>
-                            @endif
-                            @endfor
-                        </select>
-                        @error('tahun')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                        @enderror
-                    </div>
-                    <div class="col mb-4">
-                        @php
-                        $jumlah_hadir = $user->MappingShift->whereBetween('tanggal', [$tanggal_mulai,
-                        $tanggal_akhir])->where('status_absen', '=', 'Masuk')->count();
-                        $jumlah_izin_telat = $user->MappingShift->whereBetween('tanggal', [$tanggal_mulai,
-                        $tanggal_akhir])->where('status_absen', 'Izin Terlambat')->count();
-                        $jumlah_izin_pulang_cepat = $user->MappingShift->whereBetween('tanggal', [$tanggal_mulai,
-                        $tanggal_akhir])->where('status_absen', 'Izin Pulang Cepat')->count();
-                        $libur = $user->MappingShift->whereBetween('tanggal', [$tanggal_mulai,
-                        $tanggal_akhir])->where('status_absen', 'Libur')->count();
-                        $timestamp_mulai = strtotime($tanggal_mulai);
-                        $timestamp_akhir = strtotime($tanggal_akhir);
-                        $selisih_timestamp = $timestamp_akhir - $timestamp_mulai;
-                        $jumlah_hari = (floor($selisih_timestamp / (60 * 60 * 24)))+1;
-                        $persentase_kehadiran = (($jumlah_hadir + $jumlah_izin_telat + $jumlah_izin_pulang_cepat +
-                        $libur) / $jumlah_hari) * 100;
-                        @endphp
-                        <label for="persentase_kehadiran">Persentase Kehadiran</label>
-                        <input type="text" class="form-control @error('persentase_kehadiran') is-invalid @enderror"
-                            id="persentase_kehadiran" name="persentase_kehadiran"
-                            value="{{ old('persentase_kehadiran', $persentase_kehadiran) }}" readonly>
-                        @error('persentase_kehadiran')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                        @enderror
-                    </div>
+              @enderror
+              <input type="hidden" name="user_id" value="{{ $user->id }}">
+              <input type="hidden" name="mulai" value="{{ request('mulai') }}">
+              <input type="hidden" name="akhir" value="{{ request('akhir') }}">
+            </div>
+            @php
+              $bulan = [
+                  [
+                      'id' => '1',
+                      'bulan' => 'Januari',
+                  ],
+                  [
+                      'id' => '2',
+                      'bulan' => 'Februari',
+                  ],
+                  [
+                      'id' => '3',
+                      'bulan' => 'Maret',
+                  ],
+                  [
+                      'id' => '4',
+                      'bulan' => 'April',
+                  ],
+                  [
+                      'id' => '5',
+                      'bulan' => 'Mei',
+                  ],
+                  [
+                      'id' => '6',
+                      'bulan' => 'Juni',
+                  ],
+                  [
+                      'id' => '7',
+                      'bulan' => 'Juli',
+                  ],
+                  [
+                      'id' => '8',
+                      'bulan' => 'Agustus',
+                  ],
+                  [
+                      'id' => '9',
+                      'bulan' => 'September',
+                  ],
+                  [
+                      'id' => '10',
+                      'bulan' => 'Oktober',
+                  ],
+                  [
+                      'id' => '11',
+                      'bulan' => 'November',
+                  ],
+                  [
+                      'id' => '12',
+                      'bulan' => 'Desember',
+                  ],
+              ];
+            @endphp
+            <div class="col mb-4">
+              @php
+                $pecah_tanggal = explode('-', $tanggal_mulai);
+                $tahun_filter = $pecah_tanggal[0];
+                $bulan_filter = $pecah_tanggal[1];
+              @endphp
+              <label for="bulan">Bulan</label>
+              <select name="bulan" id="bulan" class="form-control @error('bulan') is-invalid @enderror selectpicker"
+                data-live-search="true">
+                <option value="">Pilih Bulan</option>
+                @foreach ($bulan as $bu)
+                  @if (old('bulan', $bulan_filter) == $bu['id'])
+                    <option value="{{ $bu['id'] }}" selected>{{ $bu['bulan'] }}</option>
+                  @else
+                    <option value="{{ $bu['id'] }}">{{ $bu['bulan'] }}</option>
+                  @endif
+                @endforeach
+              </select>
+              @error('bulan')
+                <div class="invalid-feedback">
+                  {{ $message }}
                 </div>
-                <div class="form-row">
-                    <div class="col mb-4">
-                        <label for="jabatan">Jabatan</label>
-                        <input type="text" class="form-control @error('jabatan') is-invalid @enderror" id="jabatan"
-                            name="jabatan" value="{{ old('jabatan', $user->Jabatan->nama_jabatan) }}" readonly>
-                        @error('jabatan')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                        @enderror
-                    </div>
-                    <div class="col mb-4">
-                        <label for="no_gaji">Nomor Gaji</label>
-                        <input type="text" class="form-control @error('no_gaji') is-invalid @enderror" id="no_gaji"
-                            name="no_gaji" value="{{ old('no_gaji', $no_gaji) }}" readonly>
-                        @error('no_gaji')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                        @enderror
-                    </div>
+              @enderror
+            </div>
+          </div>
+          <div class="form-row">
+            @php
+              $last = date('Y') - 10;
+              $now = date('Y');
+            @endphp
+            <div class="col mb-4">
+              <label for="tahun">Tahun</label>
+              <select name="tahun" id="tahun" class="form-control @error('tahun') is-invalid @enderror selectpicker"
+                data-live-search="true">
+                <option value="">Pilih Tahun</option>
+                @for ($i = $now; $i >= $last; $i--)
+                  @if (old('tahun', $tahun_filter) == $i)
+                    <option value="{{ $i }}" selected>{{ $i }}</option>
+                  @else
+                    <option value="{{ $i }}">{{ $i }}</option>
+                  @endif
+                @endfor
+              </select>
+              @error('tahun')
+                <div class="invalid-feedback">
+                  {{ $message }}
                 </div>
-                <h4 class="text-primary mb-4">Gaji</h4>
-                <div class="form-row">
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            <label for="gaji_pokok">Gaji Pokok</label>
-                            <input type="text" class="form-control money @error('gaji_pokok') is-invalid @enderror"
-                                id="gaji_pokok" name="gaji_pokok" value="{{ old('gaji_pokok', $user->gaji_pokok) }}">
-                            @error('gaji_pokok')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                            @enderror
-                        </div>
-                    </div>
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            <label for="uang_transport">Uang Makan</label>
-                            <input type="text" class="form-control money @error('uang_transport') is-invalid @enderror"
-                                id="uang_transport" name="uang_transport"
-                                value="{{ old('uang_transport', $user->makan_transport) }}">
-                            @error('uang_transport')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="col mb-4">
-                        @php
-                        if ($persentase_kehadiran == 100) {
-                        $jumlah_kehadiran = 1;
-                        } else {
-                        $jumlah_kehadiran = 0;
-                        }
-                        @endphp
-                        <div class="card p-4">
-                            <label for="jumlah_kehadiran">Tunjangan</label>
-                            <div class="input-group mb-3">
-                                <input type="number"
-                                    class="form-control @error('jumlah_kehadiran') is-invalid @enderror"
-                                    name="jumlah_kehadiran" value="{{ old('jumlah_kehadiran', $jumlah_kehadiran) }}"
-                                    id="jumlah_kehadiran" style="background-color: orange">
-                                <div class="input-group-text">
-                                    <span>/ Kali</span>
-                                </div>
-                                @error('jumlah_kehadiran')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="input-group mb-3">
-                                <input type="text"
-                                    class="form-control money @error('uang_kehadiran') is-invalid @enderror"
-                                    id="uang_kehadiran" name="uang_kehadiran"
-                                    value="{{ old('uang_kehadiran', $user->tunjangan) }}">
-                                <div class="input-group-text">
-                                    <span>Uang Tunjangan</span>
-                                </div>
-                                @error('uang_kehadiran')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <input type="hidden" name="total_kehadiran" id="total_kehadiran"
-                                value="{{ old('total_kehadiran') }}">
-                        </div>
-                    </div>
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            <label for="_uang_tunjangan_jabatan">Tunjangan Jabatan</label>
-                            <input type="text"
-                                class="form-control money @error('_uang_tunjangan_jabatan') is-invalid @enderror"
-                                id="_uang_tunjangan_jabatan" name="_uang_tunjangan_jabatan"
-                                value="{{ old('_uang_tunjangan_jabatan', $user->tunjangan_jabatan) }}">
-                            @error('_uang_tunjangan_jabatan')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                            @enderror
-                            <input type="hidden" name="uang_tunjangan_jabatan" id="uang_tunjangan_jabatan"
-                                value="{{ old('uang_tunjangan_jabatan') }}">
-                        </div>
-                    </div>
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            <label for="jumlah_bonus">Bonus</label>
-                            <div class="input-group mb-3">
-                                <input type="number" class="form-control @error('jumlah_bonus') is-invalid @enderror"
-                                    name="jumlah_bonus" value="{{ old('jumlah_bonus', 1) }}" id="jumlah_bonus"
-                                    style="background-color: orange">
-                                <div class="input-group-text">
-                                    <span>/ Kali</span>
-                                </div>
-                                @error('jumlah_bonus')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="input-group mb-3">
-                                <input type="text" class="form-control money @error('uang_bonus') is-invalid @enderror"
-                                    id="uang_bonus" name="uang_bonus" value="{{ old('uang_bonus', $user->bonus) }}">
-                                <div class="input-group-text">
-                                    <span>Uang Bonus</span>
-                                </div>
-                                @error('uang_bonus')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <input type="hidden" name="total_bonus" id="total_bonus" value="{{ old('total_bonus') }}">
-                        </div>
-                    </div>
-
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            @php
-                            $total_lembur = $user->Lembur->where('status', 'Approved')->whereBetween('tanggal',
-                            [$tanggal_mulai, $tanggal_akhir])->sum('total_lembur');
-                            $jam = floor($total_lembur / (60 * 60));
-                            @endphp
-                            <label for="jumlah_lembur">Lembur</label>
-                            <div class="input-group mb-3">
-                                <input type="number" class="form-control @error('jumlah_lembur') is-invalid @enderror"
-                                    name="jumlah_lembur" value="{{ old('jumlah_lembur', $jam) }}" id="jumlah_lembur"
-                                    style="background-color: orange">
-                                <div class="input-group-text">
-                                    <span>/ Hari</span>
-                                </div>
-                                @error('jumlah_lembur')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="input-group mb-3">
-                                <input type="text" class="form-control money @error('uang_lembur') is-invalid @enderror"
-                                    id="uang_lembur" name="uang_lembur" value="{{ old('uang_lembur', $user->lembur) }}">
-                                <div class="input-group-text">
-                                    <span>Uang Lembur</span>
-                                </div>
-                                @error('uang_lembur')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <input type="hidden" name="total_lembur" id="total_lembur"
-                                value="{{ old('total_lembur') }}">
-                        </div>
-                    </div>
-
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            <div class="mb-2">
-                                <label for="uang_tambahan">Gaji Tambahan</label>
-                                <input type="text"
-                                    class="form-control money @error('uang_tambahan') is-invalid @enderror"
-                                    id="uang_tambahan" name="uang_tambahan" value="{{ old('uang_tambahan', 0) }}">
-                                @error('uang_tambahan')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="mb-2">
-                                <label for="keterangan_uang_tambahan">Keterangan</label>
-                                <textarea class="form-control @error('keterangan_uang_tambahan') is-invalid @enderror"
-                                    id="keterangan_uang_tambahan" name="keterangan_uang_tambahan"
-                                    value="{{ old('keterangan_uang_tambahan', '') }}"></textarea>
-                                @error('keterangan_uang_tambahan')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <h4 class="text-danger mb-4">Potongan</h4>
-                    {{-- Izin Sakit --}}
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            @php
-                            $jumlah_sakit = $user->Cuti->whereBetween('tanggal', [$tanggal_mulai,
-                            $tanggal_akhir])->where('nama_cuti', 'Izin Sakit')->where('status_cuti',
-                            'Diterima')->count();
-                            @endphp
-                            <label for="jumlah_sakit">Izin Sakit</label>
-                            <div class="input-group mb-3">
-                                <input type="number" class="form-control @error('jumlah_sakit') is-invalid @enderror"
-                                    name="jumlah_sakit" value="{{ old('jumlah_sakit', $jumlah_sakit) }}"
-                                    id="jumlah_sakit" style="background-color: orange">
-                                <div class="input-group-text">
-                                    <span>/ Kali</span>
-                                </div>
-                                @error('jumlah_sakit')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="input-group mb-3">
-                                <input type="text" class="form-control money @error('uang_sakit') is-invalid @enderror"
-                                    id="uang_sakit" name="uang_sakit" value="{{ old('uang_sakit', $user->sakit) }}">
-                                <div class="input-group-text">
-                                    <span>Potongan Izin Sakit</span>
-                                </div>
-                                @error('izin')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <input type="hidden" name="total_sakit" id="total_sakit" value="{{ old('total_sakit') }}">
-                        </div>
-                    </div>
-
-                    {{-- Izin Tidak Masuk --}}
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            @php
-                            $jumlah_izin = $user->Cuti->whereBetween('tanggal', [$tanggal_mulai,
-                            $tanggal_akhir])->where('nama_cuti', 'Izin Tidak Masuk')->where('status_cuti',
-                            'Diterima')->count();
-                            @endphp
-                            <label for="jumlah_izin">Izin Tidak Masuk</label>
-                            <div class="input-group mb-3">
-                                <input type="number" class="form-control @error('jumlah_izin') is-invalid @enderror"
-                                    name="jumlah_izin" value="{{ old('jumlah_izin', $jumlah_izin) }}" id="jumlah_izin"
-                                    style="background-color: orange">
-                                <div class="input-group-text">
-                                    <span>/ Kali</span>
-                                </div>
-                                @error('jumlah_izin')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="input-group mb-3">
-                                <input type="text" class="form-control money @error('uang_izin') is-invalid @enderror"
-                                    id="uang_izin" name="uang_izin" value="{{ old('uang_izin', $user->izin) }}">
-                                <div class="input-group-text">
-                                    <span>Potongan Izin</span>
-                                </div>
-                                @error('izin')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <input type="hidden" name="total_izin" id="total_izin" value="{{ old('total_izin') }}">
-                        </div>
-                    </div>
-
-                    {{-- Terlambat --}}
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            @php
-                            $jumlah_terlambat = $user->MappingShift->whereBetween('tanggal', [$tanggal_mulai,
-                            $tanggal_akhir])->where('telat', '>', 0)->count();
-                            @endphp
-
-                            <label for="jumlah_terlambat">Terlambat</label>
-                            <div class="input-group mb-3">
-                                <input type="number"
-                                    class="form-control @error('jumlah_terlambat') is-invalid @enderror"
-                                    name="jumlah_terlambat" value="{{ old('jumlah_terlambat', $jumlah_terlambat) }}"
-                                    id="jumlah_terlambat" style="background-color: orange">
-                                <div class="input-group-text">
-                                    <span>/ Kali</span>
-                                </div>
-                                @error('jumlah_terlambat')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="input-group mb-3">
-                                <input type="text"
-                                    class="form-control money @error('uang_terlambat') is-invalid @enderror"
-                                    id="uang_terlambat" name="uang_terlambat"
-                                    value="{{ old('uang_terlambat', $user->terlambat) }}">
-                                <div class="input-group-text">
-                                    <span>Potongan Terlambat</span>
-                                </div>
-                                @error('uang_terlambat')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <input type="hidden" name="total_terlambat" id="total_terlambat"
-                                value="{{ old('total_terlambat') }}">
-                        </div>
-                    </div>
-
-                    {{-- Alpha --}}
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            @php
-                            $jumlah_alpha = $user->MappingShift->whereBetween('tanggal', [$tanggal_mulai,
-                            $tanggal_akhir])->where('status_absen', 'Tidak Masuk')->count();
-                            @endphp
-                            <label for="jumlah_alpha">Alpha</label>
-                            <div class="input-group mb-3">
-                                <input type="number" class="form-control @error('jumlah_alpha') is-invalid @enderror"
-                                    name="jumlah_alpha" value="{{ old('jumlah_alpha', $jumlah_alpha) }}"
-                                    id="jumlah_alpha" style="background-color: orange">
-                                <div class="input-group-text">
-                                    <span>/ Kali</span>
-                                </div>
-                                @error('jumlah_alpha')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="input-group mb-3">
-                                <input type="text" class="form-control money @error('uang_alpha') is-invalid @enderror"
-                                    id="uang_alpha" name="uang_alpha" value="{{ old('uang_alpha', $user->alpha) }}">
-                                <div class="input-group-text">
-                                    <span>Potongan Alpha</span>
-                                </div>
-                                @error('uang_alpha')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <input type="hidden" name="total_alpha" id="total_alpha" value="{{ old('total_alpha') }}">
-                        </div>
-                    </div>
-
-                    {{-- Pinjaman --}}
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            <label for="pinjaman">Pinjaman</label>
-                            <div class="input-group mb-3">
-                                <input type="text" class="form-control money @error('pinjaman') is-invalid @enderror"
-                                    name="pinjaman" value="{{ old('pinjaman', $user->pinjaman) }}" id="pinjaman"
-                                    style="background-color: orange" readonly>
-                                <div class="input-group-text">
-                                    <span>Total Pinjaman</span>
-                                </div>
-                                @error('pinjaman')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="input-group mb-3">
-                                <input type="text"
-                                    class="form-control money @error('bayar_pinjaman') is-invalid @enderror"
-                                    id="bayar_pinjaman" name="bayar_pinjaman"
-                                    value="{{ old('bayar_pinjaman', intval($user->pinjaman/2)) }}">
-                                <div class="input-group-text">
-                                    <span>Bayar Pinjaman</span>
-                                </div>
-                                @error('bayar_pinjaman')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            <div class="mb-2">
-                                <label for="potongan_tambahan">Potongan Tambahan</label>
-                                <input type="text"
-                                    class="form-control money @error('potongan_tambahan') is-invalid @enderror"
-                                    id="potongan_tambahan" name="potongan_tambahan"
-                                    value="{{ old('potongan_tambahan', 0) }}">
-                                @error('potongan_tambahan')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                            <div class="mb-2">
-                                <label for="keterangan_potongan_tambahan">Keterangan</label>
-                                <textarea
-                                    class="form-control @error('keterangan_potongan_tambahan') is-invalid @enderror"
-                                    id="keterangan_potongan_tambahan" name="keterangan_potongan_tambahan"
-                                    value="{{ old('keterangan_potongan_tambahan', '') }}"></textarea>
-                                @error('keterangan_potongan_tambahan')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
+              @enderror
+            </div>
+            <div class="col mb-4">
+              @php
+                $jumlah_hadir = $user->MappingShift
+                    ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
+                    ->where('status_absen', '=', 'Masuk')
+                    ->count();
+                $jumlah_izin_telat = $user->MappingShift
+                    ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
+                    ->where('status_absen', 'Izin Terlambat')
+                    ->count();
+                $jumlah_izin_pulang_cepat = $user->MappingShift
+                    ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
+                    ->where('status_absen', 'Izin Pulang Cepat')
+                    ->count();
+                $libur = $user->MappingShift
+                    ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
+                    ->where('status_absen', 'Libur')
+                    ->count();
+                $timestamp_mulai = strtotime($tanggal_mulai);
+                $timestamp_akhir = strtotime($tanggal_akhir);
+                $selisih_timestamp = $timestamp_akhir - $timestamp_mulai;
+                $jumlah_hari = floor($selisih_timestamp / (60 * 60 * 24)) + 1;
+                $persentase_kehadiran =
+                    (($jumlah_hadir + $jumlah_izin_telat + $jumlah_izin_pulang_cepat + $libur) / $jumlah_hari) * 100;
+              @endphp
+              <label for="persentase_kehadiran">Persentase Kehadiran</label>
+              <input type="text" class="form-control @error('persentase_kehadiran') is-invalid @enderror"
+                id="persentase_kehadiran" name="persentase_kehadiran"
+                value="{{ old('persentase_kehadiran', $persentase_kehadiran) }}" readonly>
+              @error('persentase_kehadiran')
+                <div class="invalid-feedback">
+                  {{ $message }}
                 </div>
-
-                <div class="form-row">
-
-                    <div class="col mb-4">
-                        <button class="btn form-control btn-secondary mt-3 mb-3" id="proses">Proses</button>
-                        <button type="submit" class="btn form-control btn-primary mt-3 mb-3" id="submit"
-                            disabled>Simpan</button>
-                    </div>
+              @enderror
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col mb-4">
+              <label for="jabatan">Jabatan</label>
+              <input type="text" class="form-control @error('jabatan') is-invalid @enderror" id="jabatan"
+                name="jabatan" value="{{ old('jabatan', $user->Jabatan->nama_jabatan) }}" readonly>
+              @error('jabatan')
+                <div class="invalid-feedback">
+                  {{ $message }}
                 </div>
-                <div class="form-row">
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            <center>
-                                <label style="color:green">TOTAL PENJUMLAHAN</label>
-                                <input type="text"
-                                    class="form-control border-white text-center money @error('total_penjumlahan') is-invalid @enderror"
-                                    id="total_penjumlahan" name="total_penjumlahan"
-                                    value="{{ old('total_penjumlahan') }}" readonly
-                                    style="background-color: white; color:black">
-                            </center>
-                        </div>
-                    </div>
-                    <div class="col mb-4">
-                        <div class="card p-4">
-                            <center>
-                                <label style="color:red">TOTAL PENGURANGAN</label>
-                                <input type="text"
-                                    class="form-control border-white text-center money @error('total_pengurangan') is-invalid @enderror"
-                                    id="total_pengurangan" name="total_pengurangan"
-                                    value="{{ old('total_pengurangan') }}" readonly
-                                    style="background-color: white; color:black">
-                            </center>
-                        </div>
-                    </div>
+              @enderror
+            </div>
+            <div class="col mb-4">
+              <label for="no_gaji">Nomor Gaji</label>
+              <input type="text" class="form-control @error('no_gaji') is-invalid @enderror" id="no_gaji"
+                name="no_gaji" value="{{ old('no_gaji', $no_gaji) }}" readonly>
+              @error('no_gaji')
+                <div class="invalid-feedback">
+                  {{ $message }}
                 </div>
-                <center>
-                    <div class="col">
-                        <div class="card p-4">
-                            <label style="color:blue">FINAL TOTAL</label>
-                            <input type="text"
-                                class="form-control border-white text-center money @error('grand_total') is-invalid @enderror"
-                                id="grand_total" name="grand_total" value="{{ old('grand_total') }}" readonly
-                                style="background-color: white; color:black">
-                        </div>
-                    </div>
-                </center>
-            </form>
-        </div>
-    </div>
-</div>
-@push('script')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.15/jquery.mask.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script type="text/javascript">
-    function replaceCurrency(n) {
-                if (n) {
-                    return n.replace(/\,/g, '');
+              @enderror
+            </div>
+          </div>
+          <h4 class="text-primary mb-4">Gaji</h4>
+          <div class="form-row">
+            <div class="col mb-4">
+              <div class="card p-4">
+                <label for="gaji_pokok">Gaji Pokok</label>
+                <input type="text" class="form-control money @error('gaji_pokok') is-invalid @enderror" id="gaji_pokok"
+                  name="gaji_pokok" value="{{ old('gaji_pokok', $user->gaji_pokok) }}">
+                @error('gaji_pokok')
+                  <div class="invalid-feedback">
+                    {{ $message }}
+                  </div>
+                @enderror
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="card p-4">
+                <label for="uang_transport">Uang Makan</label>
+                <input type="text" class="form-control money @error('uang_transport') is-invalid @enderror"
+                  id="uang_transport" name="uang_transport" value="{{ old('uang_transport', $user->makan_transport) }}">
+                @error('uang_transport')
+                  <div class="invalid-feedback">
+                    {{ $message }}
+                  </div>
+                @enderror
+              </div>
+            </div>
+
+            <div class="col mb-4">
+              @php
+                if ($persentase_kehadiran == 100) {
+                    $jumlah_kehadiran = 1;
+                } else {
+                    $jumlah_kehadiran = 0;
                 }
-            }
-</script>
-<script>
-    $(document).ready(function(){
-                $('.money').mask('000,000,000,000,000', {
-                    reverse: true
-                });
+              @endphp
+              <div class="card p-4">
+                <label for="jumlah_kehadiran">Tunjangan</label>
+                <div class="input-group mb-3">
+                  <input type="number" class="form-control @error('jumlah_kehadiran') is-invalid @enderror"
+                    name="jumlah_kehadiran" value="{{ old('jumlah_kehadiran', $jumlah_kehadiran) }}"
+                    id="jumlah_kehadiran" style="background-color: orange">
+                  <div class="input-group-text">
+                    <span>/ Kali</span>
+                  </div>
+                  @error('jumlah_kehadiran')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="input-group mb-3">
+                  <input type="text" class="form-control money @error('uang_kehadiran') is-invalid @enderror"
+                    id="uang_kehadiran" name="uang_kehadiran" value="{{ old('uang_kehadiran', $user->tunjangan) }}">
+                  <div class="input-group-text">
+                    <span>Uang Tunjangan</span>
+                  </div>
+                  @error('uang_kehadiran')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <input type="hidden" name="total_kehadiran" id="total_kehadiran"
+                  value="{{ old('total_kehadiran') }}">
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="card p-4">
+                <label for="_uang_tunjangan_jabatan">Tunjangan Jabatan</label>
+                <input type="text" class="form-control money @error('_uang_tunjangan_jabatan') is-invalid @enderror"
+                  id="_uang_tunjangan_jabatan" name="_uang_tunjangan_jabatan"
+                  value="{{ old('_uang_tunjangan_jabatan', $user->tunjangan_jabatan) }}">
+                @error('_uang_tunjangan_jabatan')
+                  <div class="invalid-feedback">
+                    {{ $message }}
+                  </div>
+                @enderror
+                <input type="hidden" name="uang_tunjangan_jabatan" id="uang_tunjangan_jabatan"
+                  value="{{ old('uang_tunjangan_jabatan') }}">
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="card p-4">
+                <label for="jumlah_bonus">Bonus</label>
+                <div class="input-group mb-3">
+                  <input type="number" class="form-control @error('jumlah_bonus') is-invalid @enderror"
+                    name="jumlah_bonus" value="{{ old('jumlah_bonus', 1) }}" id="jumlah_bonus"
+                    style="background-color: orange">
+                  <div class="input-group-text">
+                    <span>/ Kali</span>
+                  </div>
+                  @error('jumlah_bonus')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="input-group mb-3">
+                  <input type="text" class="form-control money @error('uang_bonus') is-invalid @enderror"
+                    id="uang_bonus" name="uang_bonus" value="{{ old('uang_bonus', $user->bonus) }}">
+                  <div class="input-group-text">
+                    <span>Uang Bonus</span>
+                  </div>
+                  @error('uang_bonus')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <input type="hidden" name="total_bonus" id="total_bonus" value="{{ old('total_bonus') }}">
+              </div>
+            </div>
 
-                $("#proses").click(function(e) {
-                    e.preventDefault();
+            <div class="col mb-4">
+              <div class="card p-4">
+                @php
+                  $total_lembur = $user->Lembur
+                      ->where('status', 'Approved')
+                      ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
+                      ->sum('total_lembur');
+                  $jam = floor($total_lembur / (60 * 60));
+                @endphp
+                <label for="jumlah_lembur">Lembur</label>
+                <div class="input-group mb-3">
+                  <input type="number" class="form-control @error('jumlah_lembur') is-invalid @enderror"
+                    name="jumlah_lembur" value="{{ old('jumlah_lembur', $jam) }}" id="jumlah_lembur"
+                    style="background-color: orange">
+                  <div class="input-group-text">
+                    <span>/ Hari</span>
+                  </div>
+                  @error('jumlah_lembur')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="input-group mb-3">
+                  <input type="text" class="form-control money @error('uang_lembur') is-invalid @enderror"
+                    id="uang_lembur" name="uang_lembur" value="{{ old('uang_lembur', $user->lembur) }}">
+                  <div class="input-group-text">
+                    <span>Uang Lembur</span>
+                  </div>
+                  @error('uang_lembur')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <input type="hidden" name="total_lembur" id="total_lembur" value="{{ old('total_lembur') }}">
+              </div>
+            </div>
 
-                    //Penambahan Gaji
-                    var gaji_pokok = $('#gaji_pokok').val() ? parseFloat(replaceCurrency($('#gaji_pokok').val())) : 0;
-                    var uang_transport = $('#uang_transport').val() ? parseFloat(replaceCurrency($('#uang_transport').val())) : 0;
+            <div class="col mb-4">
+              <div class="card p-4">
+                <div class="mb-2">
+                  <label for="uang_tambahan">Gaji Tambahan</label>
+                  <input type="text" class="form-control money @error('uang_tambahan') is-invalid @enderror"
+                    id="uang_tambahan" name="uang_tambahan" value="{{ old('uang_tambahan', 0) }}">
+                  @error('uang_tambahan')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="mb-2">
+                  <label for="keterangan_uang_tambahan">Keterangan</label>
+                  <textarea class="form-control @error('keterangan_uang_tambahan') is-invalid @enderror" id="keterangan_uang_tambahan"
+                    name="keterangan_uang_tambahan" value="{{ old('keterangan_uang_tambahan', '') }}"></textarea>
+                  @error('keterangan_uang_tambahan')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+              </div>
+            </div>
 
-                    var jumlah_kehadiran = $('#jumlah_kehadiran').val() ? parseFloat($('#jumlah_kehadiran').val()) : 0;
-                    var uang_kehadiran = $('#uang_kehadiran').val() ? parseFloat(replaceCurrency($('#uang_kehadiran').val())) : 0;
-                    var total_kehadiran = jumlah_kehadiran * uang_kehadiran;
-                    $('#total_kehadiran').val(accounting.formatMoney(total_kehadiran, '', 0, ",", "."));
+            <h4 class="text-danger mb-4">Potongan</h4>
+            {{-- Izin Sakit --}}
+            <div class="col mb-4">
+              <div class="card p-4">
+                @php
+                  $jumlah_sakit = $user->Cuti
+                      ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
+                      ->where('nama_cuti', 'Izin Sakit')
+                      ->where('status_cuti', 'Diterima')
+                      ->count();
+                @endphp
+                <label for="jumlah_sakit">Izin Sakit</label>
+                <div class="input-group mb-3">
+                  <input type="number" class="form-control @error('jumlah_sakit') is-invalid @enderror"
+                    name="jumlah_sakit" value="{{ old('jumlah_sakit', $jumlah_sakit) }}" id="jumlah_sakit"
+                    style="background-color: orange">
+                  <div class="input-group-text">
+                    <span>/ Kali</span>
+                  </div>
+                  @error('jumlah_sakit')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="input-group mb-3">
+                  <input type="text" class="form-control money @error('uang_sakit') is-invalid @enderror"
+                    id="uang_sakit" name="uang_sakit" value="{{ old('uang_sakit', $user->sakit) }}">
+                  <div class="input-group-text">
+                    <span>Potongan Izin Sakit</span>
+                  </div>
+                  @error('izin')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <input type="hidden" name="total_sakit" id="total_sakit" value="{{ old('total_sakit') }}">
+              </div>
+            </div>
 
-                    var total_tunjangan_jabatan = $('#_uang_tunjangan_jabatan').val() ? parseFloat(replaceCurrency($('#_uang_tunjangan_jabatan').val())) : 0;
-                    $('#uang_tunjangan_jabatan').val(accounting.formatMoney(total_tunjangan_jabatan, '', 0, ",", "."));
+            {{-- Izin Tidak Masuk --}}
+            <div class="col mb-4">
+              <div class="card p-4">
+                @php
+                  $jumlah_izin = $user->Cuti
+                      ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
+                      ->where('nama_cuti', 'Izin Tidak Masuk')
+                      ->where('status_cuti', 'Diterima')
+                      ->count();
+                @endphp
+                <label for="jumlah_izin">Izin Tidak Masuk</label>
+                <div class="input-group mb-3">
+                  <input type="number" class="form-control @error('jumlah_izin') is-invalid @enderror"
+                    name="jumlah_izin" value="{{ old('jumlah_izin', $jumlah_izin) }}" id="jumlah_izin"
+                    style="background-color: orange">
+                  <div class="input-group-text">
+                    <span>/ Kali</span>
+                  </div>
+                  @error('jumlah_izin')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="input-group mb-3">
+                  <input type="text" class="form-control money @error('uang_izin') is-invalid @enderror"
+                    id="uang_izin" name="uang_izin" value="{{ old('uang_izin', $user->izin) }}">
+                  <div class="input-group-text">
+                    <span>Potongan Izin</span>
+                  </div>
+                  @error('izin')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <input type="hidden" name="total_izin" id="total_izin" value="{{ old('total_izin') }}">
+              </div>
+            </div>
 
-                    var jumlah_lembur = $('#jumlah_lembur').val() ? parseFloat($('#jumlah_lembur').val()) : 0;
-                    var uang_lembur = $('#uang_lembur').val() ? parseFloat(replaceCurrency($('#uang_lembur').val())) : 0;
-                    var total_lembur = jumlah_lembur * uang_lembur;
-                    $('#total_lembur').val(accounting.formatMoney(total_lembur, '', 0, ",", "."));
-                    
-                    var jumlah_bonus = $('#jumlah_bonus').val() ? parseFloat($('#jumlah_bonus').val()) : 0;
-                    var uang_bonus = $('#uang_bonus').val() ? parseFloat(replaceCurrency($('#uang_bonus').val())) : 0;
-                    var total_bonus = jumlah_bonus * uang_bonus;
-                    $('#total_bonus').val(accounting.formatMoney(total_bonus, '', 0, ",", "."));
+            {{-- Terlambat --}}
+            <div class="col mb-4">
+              <div class="card p-4">
+                @php
+                  $jumlah_terlambat = $user->MappingShift
+                      ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
+                      ->where('telat', '>', 0)
+                      ->count();
+                @endphp
 
-                    var jumlah_kehadiran = $('#jumlah_kehadiran').val() ? parseFloat($('#jumlah_kehadiran').val()) : 0;
-                    var gaji_tambahan = $('#uang_tambahan').val() ? parseFloat(replaceCurrency($('#uang_tambahan').val())) : 0;
+                <label for="jumlah_terlambat">Terlambat</label>
+                <div class="input-group mb-3">
+                  <input type="number" class="form-control @error('jumlah_terlambat') is-invalid @enderror"
+                    name="jumlah_terlambat" value="{{ old('jumlah_terlambat', $jumlah_terlambat) }}"
+                    id="jumlah_terlambat" style="background-color: orange">
+                  <div class="input-group-text">
+                    <span>/ Kali</span>
+                  </div>
+                  @error('jumlah_terlambat')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="input-group mb-3">
+                  <input type="text" class="form-control money @error('uang_terlambat') is-invalid @enderror"
+                    id="uang_terlambat" name="uang_terlambat" value="{{ old('uang_terlambat', $user->terlambat) }}">
+                  <div class="input-group-text">
+                    <span>Potongan Terlambat</span>
+                  </div>
+                  @error('uang_terlambat')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <input type="hidden" name="total_terlambat" id="total_terlambat"
+                  value="{{ old('total_terlambat') }}">
+              </div>
+            </div>
 
-                    var total_penjumlahan = gaji_pokok + uang_transport + total_lembur + total_bonus + total_kehadiran + total_tunjangan_jabatan + gaji_tambahan;
-                    
-                    $('#total_penjumlahan').val(accounting.formatMoney(total_penjumlahan, '', 0, ",", "."));
+            {{-- Alpha --}}
+            <div class="col mb-4">
+              <div class="card p-4">
+                @php
+                  $jumlah_alpha = $user->MappingShift
+                      ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
+                      ->where('status_absen', 'Tidak Masuk')
+                      ->count();
+                @endphp
+                <label for="jumlah_alpha">Alpha</label>
+                <div class="input-group mb-3">
+                  <input type="number" class="form-control @error('jumlah_alpha') is-invalid @enderror"
+                    name="jumlah_alpha" value="{{ old('jumlah_alpha', $jumlah_alpha) }}" id="jumlah_alpha"
+                    style="background-color: orange">
+                  <div class="input-group-text">
+                    <span>/ Kali</span>
+                  </div>
+                  @error('jumlah_alpha')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="input-group mb-3">
+                  <input type="text" class="form-control money @error('uang_alpha') is-invalid @enderror"
+                    id="uang_alpha" name="uang_alpha" value="{{ old('uang_alpha', $user->alpha) }}">
+                  <div class="input-group-text">
+                    <span>Potongan Alpha</span>
+                  </div>
+                  @error('uang_alpha')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <input type="hidden" name="total_alpha" id="total_alpha" value="{{ old('total_alpha') }}">
+              </div>
+            </div>
 
-                    //Pengurangan Gaji
-                    var jumlah_alpha = $('#jumlah_alpha').val() ? parseFloat($('#jumlah_alpha').val()) : 0;
-                    var uang_alpha = $('#uang_alpha').val() ? parseFloat(replaceCurrency($('#uang_alpha').val())) : 0;
-                    var total_alpa = jumlah_alpha * uang_alpha;
-                    $('#total_alpha').val(accounting.formatMoney(total_alpa, '', 0, ",", "."));
+            {{-- Pinjaman --}}
+            <div class="col mb-4">
+              <div class="card p-4">
+                <label for="pinjaman">Pinjaman</label>
+                <div class="input-group mb-3">
+                  <input type="text" class="form-control money @error('pinjaman') is-invalid @enderror"
+                    name="pinjaman" value="{{ old('pinjaman', $user->pinjaman) }}" id="pinjaman"
+                    style="background-color: orange" readonly>
+                  <div class="input-group-text">
+                    <span>Total Pinjaman</span>
+                  </div>
+                  @error('pinjaman')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="input-group mb-3">
+                  <input type="text" class="form-control money @error('bayar_pinjaman') is-invalid @enderror"
+                    id="bayar_pinjaman" name="bayar_pinjaman"
+                    value="{{ old('bayar_pinjaman', intval($user->pinjaman / 2)) }}">
+                  <div class="input-group-text">
+                    <span>Bayar Pinjaman</span>
+                  </div>
+                  @error('bayar_pinjaman')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+              </div>
+            </div>
 
-                    var jumlah_sakit = $('#jumlah_sakit').val() ? parseFloat($('#jumlah_sakit').val()) : 0;
-                    var uang_sakit = $('#uang_sakit').val() ? parseFloat(replaceCurrency($('#uang_sakit').val())) : 0;
-                    var total_sakit = jumlah_sakit * uang_sakit;
-                    $('#total_sakit').val(accounting.formatMoney(total_sakit, '', 0, ",", "."));
-                    
-                    var jumlah_izin = $('#jumlah_izin').val() ? parseFloat($('#jumlah_izin').val()) : 0;
-                    var uang_izin = $('#uang_izin').val() ? parseFloat(replaceCurrency($('#uang_izin').val())) : 0;
-                    var total_izin = jumlah_izin * uang_izin;
-                    $('#total_izin').val(accounting.formatMoney(total_izin, '', 0, ",", "."));
+            <div class="col mb-4">
+              <div class="card p-4">
+                <div class="mb-2">
+                  <label for="potongan_tambahan">Potongan Tambahan</label>
+                  <input type="text" class="form-control money @error('potongan_tambahan') is-invalid @enderror"
+                    id="potongan_tambahan" name="potongan_tambahan" value="{{ old('potongan_tambahan', 0) }}">
+                  @error('potongan_tambahan')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+                <div class="mb-2">
+                  <label for="keterangan_potongan_tambahan">Keterangan</label>
+                  <textarea class="form-control @error('keterangan_potongan_tambahan') is-invalid @enderror"
+                    id="keterangan_potongan_tambahan" name="keterangan_potongan_tambahan"
+                    value="{{ old('keterangan_potongan_tambahan', '') }}"></textarea>
+                  @error('keterangan_potongan_tambahan')
+                    <div class="invalid-feedback">
+                      {{ $message }}
+                    </div>
+                  @enderror
+                </div>
+              </div>
+            </div>
+          </div>
 
-                    var jumlah_terlambat = $('#jumlah_terlambat').val() ? parseFloat($('#jumlah_terlambat').val()) : 0;
-                    var uang_terlambat = $('#uang_terlambat').val() ? parseFloat(replaceCurrency($('#uang_terlambat').val())) : 0;
-                    var total_terlambat = jumlah_terlambat * uang_terlambat;
-                    $('#total_terlambat').val(accounting.formatMoney(total_terlambat, '', 0, ",", "."));
+          <div class="form-row">
 
-                    var bayar_pinjaman = $('#bayar_pinjaman').val() ? parseFloat(replaceCurrency($('#bayar_pinjaman').val())) : 0;
-                    var potongan_tambahan = $('#potongan_tambahan').val() ? parseFloat(replaceCurrency($('#potongan_tambahan').val())) : 0;
+            <div class="col mb-4">
+              <button class="btn form-control btn-secondary mt-3 mb-3" id="proses">Proses</button>
+              <button type="submit" class="btn form-control btn-primary mt-3 mb-3" id="submit"
+                disabled>Simpan</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col mb-4">
+              <div class="card p-4">
+                <center>
+                  <label style="color:green">TOTAL PENJUMLAHAN</label>
+                  <input type="text"
+                    class="form-control border-white text-center money @error('total_penjumlahan') is-invalid @enderror"
+                    id="total_penjumlahan" name="total_penjumlahan" value="{{ old('total_penjumlahan') }}" readonly
+                    style="background-color: white; color:black">
+                </center>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="card p-4">
+                <center>
+                  <label style="color:red">TOTAL PENGURANGAN</label>
+                  <input type="text"
+                    class="form-control border-white text-center money @error('total_pengurangan') is-invalid @enderror"
+                    id="total_pengurangan" name="total_pengurangan" value="{{ old('total_pengurangan') }}" readonly
+                    style="background-color: white; color:black">
+                </center>
+              </div>
+            </div>
+          </div>
+          <center>
+            <div class="col">
+              <div class="card p-4">
+                <label style="color:blue">FINAL TOTAL</label>
+                <input type="text"
+                  class="form-control border-white text-center money @error('grand_total') is-invalid @enderror"
+                  id="grand_total" name="grand_total" value="{{ old('grand_total') }}" readonly
+                  style="background-color: white; color:black">
+              </div>
+            </div>
+          </center>
+        </form>
+      </div>
+    </div>
+  </div>
+  @push('script')
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.15/jquery.mask.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript">
+      function replaceCurrency(n) {
+        if (n) {
+          return n.replace(/\,/g, '');
+        }
+      }
+    </script>
+    <script>
+      $(document).ready(function() {
+        $('.money').mask('000,000,000,000,000', {
+          reverse: true
+        });
 
-                    var total_pengurangan = total_alpa + total_izin + total_terlambat + bayar_pinjaman + total_sakit + potongan_tambahan;
+        $("#proses").click(function(e) {
+          e.preventDefault();
 
-                    $('#total_pengurangan').val(accounting.formatMoney(total_pengurangan, '', 0, ",", "."));
+          //Penambahan Gaji
+          var gaji_pokok = $('#gaji_pokok').val() ? parseFloat(replaceCurrency($('#gaji_pokok').val())) : 0;
+          var uang_transport = $('#uang_transport').val() ? parseFloat(replaceCurrency($('#uang_transport')
+            .val())) : 0;
 
-                    $("#submit").prop('disabled', false);
+          var jumlah_kehadiran = $('#jumlah_kehadiran').val() ? parseFloat($('#jumlah_kehadiran').val()) : 0;
+          var uang_kehadiran = $('#uang_kehadiran').val() ? parseFloat(replaceCurrency($('#uang_kehadiran')
+            .val())) : 0;
+          var total_kehadiran = jumlah_kehadiran * uang_kehadiran;
+          $('#total_kehadiran').val(accounting.formatMoney(total_kehadiran, '', 0, ",", "."));
 
-                    var grand_total = total_penjumlahan - total_pengurangan;
-                    $('#grand_total').val(accounting.formatMoney(grand_total, '', 0, ",", "."));
-                    Swal.fire('Berhasil Proses Data, Klik Simpan Untuk Melanjutkan', '', 'success');
-                    setTimeout(function() {
-                        Swal.close();
-                    }, 2000);
-                });
-            });
-</script>
-@endpush
+          var total_tunjangan_jabatan = $('#_uang_tunjangan_jabatan').val() ? parseFloat(replaceCurrency($(
+            '#_uang_tunjangan_jabatan').val())) : 0;
+          $('#uang_tunjangan_jabatan').val(accounting.formatMoney(total_tunjangan_jabatan, '', 0, ",", "."));
+
+          var jumlah_lembur = $('#jumlah_lembur').val() ? parseFloat($('#jumlah_lembur').val()) : 0;
+          var uang_lembur = $('#uang_lembur').val() ? parseFloat(replaceCurrency($('#uang_lembur').val())) : 0;
+          var total_lembur = jumlah_lembur * uang_lembur;
+          $('#total_lembur').val(accounting.formatMoney(total_lembur, '', 0, ",", "."));
+
+          var jumlah_bonus = $('#jumlah_bonus').val() ? parseFloat($('#jumlah_bonus').val()) : 0;
+          var uang_bonus = $('#uang_bonus').val() ? parseFloat(replaceCurrency($('#uang_bonus').val())) : 0;
+          var total_bonus = jumlah_bonus * uang_bonus;
+          $('#total_bonus').val(accounting.formatMoney(total_bonus, '', 0, ",", "."));
+
+          var jumlah_kehadiran = $('#jumlah_kehadiran').val() ? parseFloat($('#jumlah_kehadiran').val()) : 0;
+          var gaji_tambahan = $('#uang_tambahan').val() ? parseFloat(replaceCurrency($('#uang_tambahan').val())) :
+            0;
+
+          var total_penjumlahan = gaji_pokok + uang_transport + total_lembur + total_bonus + total_kehadiran +
+            total_tunjangan_jabatan + gaji_tambahan;
+
+          $('#total_penjumlahan').val(accounting.formatMoney(total_penjumlahan, '', 0, ",", "."));
+
+          //Pengurangan Gaji
+          var jumlah_alpha = $('#jumlah_alpha').val() ? parseFloat($('#jumlah_alpha').val()) : 0;
+          var uang_alpha = $('#uang_alpha').val() ? parseFloat(replaceCurrency($('#uang_alpha').val())) : 0;
+          var total_alpa = jumlah_alpha * uang_alpha;
+          $('#total_alpha').val(accounting.formatMoney(total_alpa, '', 0, ",", "."));
+
+          var jumlah_sakit = $('#jumlah_sakit').val() ? parseFloat($('#jumlah_sakit').val()) : 0;
+          var uang_sakit = $('#uang_sakit').val() ? parseFloat(replaceCurrency($('#uang_sakit').val())) : 0;
+          var total_sakit = jumlah_sakit * uang_sakit;
+          $('#total_sakit').val(accounting.formatMoney(total_sakit, '', 0, ",", "."));
+
+          var jumlah_izin = $('#jumlah_izin').val() ? parseFloat($('#jumlah_izin').val()) : 0;
+          var uang_izin = $('#uang_izin').val() ? parseFloat(replaceCurrency($('#uang_izin').val())) : 0;
+          var total_izin = jumlah_izin * uang_izin;
+          $('#total_izin').val(accounting.formatMoney(total_izin, '', 0, ",", "."));
+
+          var jumlah_terlambat = $('#jumlah_terlambat').val() ? parseFloat($('#jumlah_terlambat').val()) : 0;
+          var uang_terlambat = $('#uang_terlambat').val() ? parseFloat(replaceCurrency($('#uang_terlambat')
+            .val())) : 0;
+          var total_terlambat = jumlah_terlambat * uang_terlambat;
+          $('#total_terlambat').val(accounting.formatMoney(total_terlambat, '', 0, ",", "."));
+
+          var bayar_pinjaman = $('#bayar_pinjaman').val() ? parseFloat(replaceCurrency($('#bayar_pinjaman')
+            .val())) : 0;
+          var potongan_tambahan = $('#potongan_tambahan').val() ? parseFloat(replaceCurrency($('#potongan_tambahan')
+            .val())) : 0;
+
+          var total_pengurangan = total_alpa + total_izin + total_terlambat + bayar_pinjaman + total_sakit +
+            potongan_tambahan;
+
+          $('#total_pengurangan').val(accounting.formatMoney(total_pengurangan, '', 0, ",", "."));
+
+          $("#submit").prop('disabled', false);
+
+          var grand_total = total_penjumlahan - total_pengurangan;
+          $('#grand_total').val(accounting.formatMoney(grand_total, '', 0, ",", "."));
+          Swal.fire('Berhasil Proses Data, Klik Simpan Untuk Melanjutkan', '', 'success');
+          setTimeout(function() {
+            Swal.close();
+          }, 2000);
+        });
+      });
+    </script>
+  @endpush
 @endsection
