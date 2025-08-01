@@ -53,9 +53,6 @@ class RekapDataController extends Controller
         $next_number = str_pad($counter->counter, 6, '0', STR_PAD_LEFT);
         $no_gaji = $counter->text . $next_number;
 
-        // $jumlah_sakit = $user;
-        // dd($jumlah_sakit);
-
         return view('rekapdata.payroll2', [
             'title' => 'Penggajian',
             'user' => $user,

@@ -645,11 +645,11 @@
           //Penambahan Gaji
           var gaji_pokok = $('#gaji_pokok').val() ? parseFloat(replaceCurrency($('#gaji_pokok').val())) : 0;
           var uang_transport = $('#uang_transport').val() ? parseFloat(replaceCurrency($('#uang_transport')
-            .val())) : 0;
+          .val())) : 0;
 
           var jumlah_kehadiran = $('#jumlah_kehadiran').val() ? parseFloat($('#jumlah_kehadiran').val()) : 0;
           var uang_kehadiran = $('#uang_kehadiran').val() ? parseFloat(replaceCurrency($('#uang_kehadiran')
-            .val())) : 0;
+          .val())) : 0;
           var total_kehadiran = jumlah_kehadiran * uang_kehadiran;
           $('#total_kehadiran').val(accounting.formatMoney(total_kehadiran, '', 0, ",", "."));
 
@@ -669,7 +669,7 @@
 
           var jumlah_kehadiran = $('#jumlah_kehadiran').val() ? parseFloat($('#jumlah_kehadiran').val()) : 0;
           var gaji_tambahan = $('#uang_tambahan').val() ? parseFloat(replaceCurrency($('#uang_tambahan').val())) :
-            0;
+          0;
 
           var total_penjumlahan = gaji_pokok + uang_transport + total_lembur + total_bonus + total_kehadiran +
             total_tunjangan_jabatan + gaji_tambahan;
@@ -694,12 +694,12 @@
 
           var jumlah_terlambat = $('#jumlah_terlambat').val() ? parseFloat($('#jumlah_terlambat').val()) : 0;
           var uang_terlambat = $('#uang_terlambat').val() ? parseFloat(replaceCurrency($('#uang_terlambat')
-            .val())) : 0;
+          .val())) : 0;
           var total_terlambat = jumlah_terlambat * uang_terlambat;
           $('#total_terlambat').val(accounting.formatMoney(total_terlambat, '', 0, ",", "."));
 
           var bayar_pinjaman = $('#bayar_pinjaman').val() ? parseFloat(replaceCurrency($('#bayar_pinjaman')
-            .val())) : 0;
+          .val())) : 0;
           var potongan_tambahan = $('#potongan_tambahan').val() ? parseFloat(replaceCurrency($('#potongan_tambahan')
             .val())) : 0;
 
