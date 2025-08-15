@@ -143,6 +143,9 @@ Route::post('/data-cuti/proses-tambah', [CutiController::class, 'tambahAdminPros
 Route::delete('/data-cuti/delete/{id}', [CutiController::class, 'deleteAdmin'])->middleware('admin');
 Route::get('/data-cuti/edit/{id}', [CutiController::class, 'editAdmin'])->middleware('admin');
 Route::put('/data-cuti/edit-proses/{id}', [CutiController::class, 'editAdminProses'])->middleware('admin');
+Route::get('/data-izin-sakit', [CutiController::class, 'dataIzinSakit'])->middleware('admin');
+Route::get('/data-izin-pegawai', [CutiController::class, 'dataIzinPegawai'])->middleware('admin');
+Route::get('/data-libur', [CutiController::class, 'dataIzinLibur'])->middleware('admin');
 Route::get('/my-profile', [KaryawanController::class, 'myProfile'])->middleware('auth');
 Route::put('/my-profile/update/{id}', [KaryawanController::class, 'myProfileUpdate'])->middleware('auth');
 Route::get('/my-profile/edit-password', [KaryawanController::class, 'editPassMyProfile'])->middleware('auth');

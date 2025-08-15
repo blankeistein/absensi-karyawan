@@ -50,8 +50,6 @@
                   <th>Cuti</th>
                   <th>Izin Tidak Masuk</th>
                   <th>Izin Sakit</th>
-                  <th>Izin Terlambat</th>
-                  <th>Izin Pulang Cepat</th>
                   <th>Hadir</th>
                   <th>Alfa</th>
                   <th>Libur</th>
@@ -63,166 +61,74 @@
                 </tr>
               </thead>
               <tbody>
-                @php
-                  $no = 1;
-                @endphp
-                @foreach ($data_user as $du)
+                @foreach ($rekap as $user)
                   <tr>
-                    @php
-                      $cuti = $du->MappingShift
-                          ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                          ->where('status_absen', 'Cuti')
-                          ->count();
-
-                      $izin_masuk = $du->MappingShift
-                          ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                          ->where('status_absen', 'Izin Tidak Masuk')
-                          ->count();
-
-                      $izin_sakit = $du->MappingShift
-                          ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                          ->where('status_absen', 'Izin Sakit')
-                          ->count();
-
-                      $izin_telat = $du->MappingShift
-                          ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                          ->where('status_absen', 'Izin Terlambat')
-                          ->count();
-
-                      $izin_pulang_cepat = $du->MappingShift
-                          ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                          ->where('status_absen', 'Izin Pulang Cepat')
-                          ->count();
-
-                      $masuk = $du->MappingShift
-                          ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                          ->where('status_absen', 'Masuk')
-                          ->count();
-
-                      $total_hadir = $masuk + $izin_telat + $izin_pulang_cepat;
-
-                      $libur = $du->MappingShift
-                          ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                          ->where('status_absen', 'Libur')
-                          ->count();
-
-                      $mulai = new \DateTime($tanggal_mulai);
-                      $akhir = new \DateTime($tanggal_akhir);
-                      $interval = $mulai->diff($akhir);
-                      $total_alfa = $interval->days + 1 - $masuk - $cuti - $izin_masuk - $libur;
-
-                    @endphp
                     <td>
-                      {{ $no }}
-                      @php
-                        $no += 1;
-                      @endphp
+                      {{ $loop->iteration }}
                     </td>
                     <td>
-                      {{ ucwords(strtolower($du->name)) }}
-                    </td>
-
-                    <td>
-                      {{ $cuti }} x
+                      {{ ucwords(strtolower($user->name)) }}
                     </td>
                     <td>
-                      {{ $izin_masuk }} x
+                      {{ $user->cuti }} x
                     </td>
                     <td>
-                      {{ $izin_sakit }} x
+                      {{ $user->izin_tidak_masuk }} x
                     </td>
                     <td>
-                      {{ $izin_telat }} x
+                      {{ $user->izin_sakit }} x
                     </td>
                     <td>
-                      {{ $izin_pulang_cepat }} x
+                      {{ $user->masuk }} x
                     </td>
                     <td>
-                      {{ $total_hadir }} x
+                      {{ $user->alfa }}
                     </td>
                     <td>
-                      {{ $total_alfa }}
-                    </td>
-                    <td>
-                      {{ $libur }} x
+                      {{ $user->libur }} x
                     </td>
                     <td>
                       @php
-                        $total_telat = $du->MappingShift
-                            ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                            ->sum('telat');
-                        $jam = floor($total_telat / (60 * 60));
-                        $menit = $total_telat - $jam * (60 * 60);
-                        $menit2 = floor($menit / 60);
-                        $jumlah_telat = $du->MappingShift
-                            ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                            ->where('telat', '>', 0)
-                            ->count();
+                        $jam = floor($user->telat->jumlah / (60 * 60));
+                        $menit = $user->telat->jumlah - $jam * (60 * 60);
+                        $menit = floor($menit / 60);
                       @endphp
 
-                      @if ($jam <= 0 && $menit2 <= 0)
-                        <span class="badge badge-success">Tidak Pernah
-                          Terlambat</span>
+                      @if ($user->telat->total <= 0)
+                        <span class="badge badge-success">Tidak Pernah Terlambat</span>
                       @else
-                        <span class="badge badge-info">{{ $jam . ' Jam ' . $menit2 . ' Menit' }}</span>
+                        <span class="badge badge-info">{{ $jam . ' Jam ' . $menit . ' Menit' }}</span>
                         <br>
-                        <span class="badge badge-danger">{{ $jumlah_telat }} x</span>
+                        <span class="badge badge-danger">{{ $user->telat->total }} x</span>
                       @endif
                     </td>
                     <td>
                       @php
-                        $total_pulang_cepat = $du->MappingShift
-                            ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                            ->sum('pulang_cepat');
-                        $jam_cepat = floor($total_pulang_cepat / (60 * 60));
-                        $menit_cepat = $total_pulang_cepat - $jam_cepat * (60 * 60);
-                        $menit_cepat2 = floor($menit_cepat / 60);
-                        $jumlah_pulang_cepat = $du->MappingShift
-                            ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                            ->where('pulang_cepat', '>', 0)
-                            ->count();
+                        $jam_cepat = floor($user->pulang_cepat->jumlah / (60 * 60));
+                        $menit_cepat = $user->pulang_cepat->jumlah - $jam_cepat * (60 * 60);
+                        $menit_cepat = floor($menit_cepat / 60);
                       @endphp
 
-                      @if ($jam_cepat <= 0 && $menit_cepat2 <= 0)
-                        <span class="badge badge-success">Tidak
-                          Pernah Pulang Cepat</span>
+                      @if ($user->pulang_cepat->total <= 0)
+                        <span class="badge badge-success">Tidak Pernah Pulang Cepat</span>
                       @else
-                        <span class="badge badge-info">{{ $jam_cepat . ' Jam ' . $menit_cepat2 . ' Menit' }}</span>
+                        <span class="badge badge-info">{{ $jam_cepat . ' Jam ' . $menit_cepat . ' Menit' }}</span>
                         <br>
-                        <span class="badge badge-danger">{{ $jumlah_pulang_cepat }} x</span>
+                        <span class="badge badge-danger">{{ $user->pulang_cepat->total }} x</span>
                       @endif
                     </td>
                     <td>
-                      @php
-                        $total_lembur = $du->Lembur
-                            ->where('status', 'Approved')
-                            ->whereBetween('tanggal', [$tanggal_mulai, $tanggal_akhir])
-                            ->groupBy('user_id')
-                            ->count();
-                        // $jam = floor($total_lembur / (60 * 60));
-                        // $menit = $total_lembur - ( $jam * (60 * 60) );
-                        // $menit2 = floor($menit / 60);
-                        // $detik = $total_lembur % 60;
-                      @endphp
-
-                      <span class="badge badge-success">{{ $total_lembur }}</span>
+                      <span class="badge badge-success">{{ $user->lembur }}</span>
                     </td>
                     <td>
-                      @php
-                        $timestamp_mulai = strtotime($tanggal_mulai);
-                        $timestamp_akhir = strtotime($tanggal_akhir);
-                        $selisih_timestamp = $timestamp_akhir - $timestamp_mulai;
-                        $jumlah_hari = floor($selisih_timestamp / (60 * 60 * 24)) + 1;
-                        $persentase_kehadiran = (($total_hadir + $libur) / $jumlah_hari) * 100;
-                      @endphp
-                      {{ round($persentase_kehadiran, 2) }} %
+                      {{ $user->presentase }} %
                     </td>
                     <td>
                       @php
                         $pecah_tanggal = explode('-', $tanggal_mulai);
                         $tahun_filter = $pecah_tanggal[0];
                         $bulan_filter = $pecah_tanggal[1];
-                        $payroll = \App\Models\Payroll::where('user_id', $du->id)
+                        $payroll = \App\Models\Payroll::where('user_id', $user->id)
                             ->where('bulan', $bulan_filter)
                             ->where('tahun', $tahun_filter)
                             ->first();
@@ -234,12 +140,12 @@
                           </li>
                         @else
                           <li class="me-2">
-                            <a href="{{ url('/rekap-data/payroll/' . $du->id) }}{{ $_GET ? '?' . $_SERVER['QUERY_STRING'] : '' }}"
+                            <a href="{{ url('/rekap-data/payroll/' . $user->id) }}{{ $_GET ? '?' . $_SERVER['QUERY_STRING'] : '' }}"
                               title="Input Gaji"><i style="color: orangered" class="fa fa-money"></i></a>
                           </li>
                         @endif
                         <li>
-                          <a href="{{ url('/data-absen/export?user_id=' . $du->id) }}{{ $_GET ? '&' . $_SERVER['QUERY_STRING'] : '' }}"
+                          <a href="{{ url('/data-absen/export?user_id=' . $user->id) }}{{ $_GET ? '&' . $_SERVER['QUERY_STRING'] : '' }}"
                             title="Download Absen"><i style="color: blue" class="fa fa-print"></i></a>
                         </li>
                       </ul>
@@ -248,9 +154,6 @@
                 @endforeach
               </tbody>
             </table>
-          </div>
-          <div class="d-flex justify-content-end mr-4">
-            {{ $data_user->links() }}
           </div>
         </div>
       </div>

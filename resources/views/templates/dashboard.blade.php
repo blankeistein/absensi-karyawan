@@ -85,18 +85,18 @@
             <li>
               <a class="notification-box" href="{{ url('/notifications') }}"><i class="fa fa-bell"></i>
                 @if (auth()->user()->notifications()->whereNull('read_at')->count() > 0)
-                <span class="badge rounded-pill badge-danger">{{
-                  auth()->user()->notifications()->whereNull('read_at')->count() }}</span>
+                  <span
+                    class="badge rounded-pill badge-danger">{{ auth()->user()->notifications()->whereNull('read_at')->count() }}</span>
                 @endif
               </a>
             </li>
             <li class="profile-nav onhover-dropdown p-0 me-0">
               <div class="d-flex profile-media">
                 @if (auth()->user()->foto_karyawan)
-                <img class="b-r-50" src="{{ url('/storage/'.auth()->user()->foto_karyawan) }}" alt=""
-                  style="width: 50px; height: 50px; object-fit: cover;">
+                  <img class="b-r-50" src="{{ url('/storage/' . auth()->user()->foto_karyawan) }}" alt=""
+                    style="width: 50px; height: 50px; object-fit: cover;">
                 @else
-                <img class="b-r-50" src="{{ url('/html/assets/images/dashboard/profile.jpg') }}" alt="">
+                  <img class="b-r-50" src="{{ url('/html/assets/images/dashboard/profile.jpg') }}" alt="">
                 @endif
                 <div class="flex-grow-1"><span>{{ auth()->user()->name }}</span>
                   <p class="mb-0 font-roboto">{{ auth()->user()->Jabatan->nama_jabatan }} <i
@@ -107,7 +107,8 @@
                 <li><a href="{{ url('/my-profile') }}"><i data-feather="user"></i><span>Account </span></a></li>
                 <li><a href="{{ url('/my-profile/edit-password') }}"><i data-feather="file-text"></i><span>Change
                       Password</span></a></li>
-                <li><a href="{{ url('/logout') }}" onclick="return confirm('Are you sure?')"><i data-feather="log-out">
+                <li><a href="{{ url('/logout') }}" onclick="return confirm('Are you sure?')"><i
+                      data-feather="log-out">
                     </i><span>Log Out</span></a></li>
               </ul>
             </li>
@@ -161,8 +162,8 @@
                           data-feather="bell"></i>
                         <span>Notifikasi</span>
                         @if (auth()->user()->notifications()->whereNull('read_at')->count() > 0)
-                        <span class="badge rounded-pill badge-danger">{{
-                          auth()->user()->notifications()->whereNull('read_at')->count() }}</span>
+                          <span
+                            class="badge rounded-pill badge-danger">{{ auth()->user()->notifications()->whereNull('read_at')->count() }}</span>
                         @endif
                       </a>
                     </li>
@@ -205,28 +206,36 @@
                     <li class="sidebar-list"><a class="sidebar-link sidebar-title" href="javascript:void(0)"><i
                           data-feather="film"></i><span>Lemburan</span></a>
                       <ul class="sidebar-submenu">
-                        {{-- <li><a href="{{ url('/lembur') }}">Lembur</a></li> --}}
                         <li><a href="{{ url('/data-lembur') }}">Data Lembur</a></li>
                       </ul>
                     </li>
 
                     <li class="sidebar-list">
                       <a class="sidebar-link sidebar-title link-nav" href="{{ url('/data-cuti') }}"><i
-                          data-feather="shuffle"> </i><span>Cuti</span></a>
+                          data-feather="calendar"> </i><span>Cuti</span></a>
+                    </li>
+
+                    <li class="sidebar-list">
+                      <a class="sidebar-link sidebar-title link-nav" href="{{ url('/data-izin-sakit') }}"><i
+                          data-feather="calendar"> </i><span>Sakit</span></a>
+                    </li>
+
+                    <li class="sidebar-list">
+                      <a class="sidebar-link sidebar-title link-nav" href="{{ url('/data-izin-pegawai') }}"><i
+                          data-feather="calendar"> </i><span>Ijin Tidak Masuk</span></a>
+                    </li>
+
+                    <li class="sidebar-list">
+                      <a class="sidebar-link sidebar-title link-nav" href="{{ url('/data-libur') }}"><i
+                          data-feather="calendar"> </i><span>Libur</span></a>
                     </li>
 
                     <li class="sidebar-list"><a class="sidebar-link sidebar-title" href="javascript:void(0)"><i
                           data-feather="dollar-sign"></i><span>Keuangan</span></a>
                       <ul class="sidebar-submenu">
                         <li><a href="{{ url('/payroll') }}">Payroll</a></li>
-                        {{-- <li><a href="{{ url('/kasbon') }}">Pinjaman</a></li> --}}
                       </ul>
                     </li>
-
-                    {{-- <li class="sidebar-list">
-                      <a class="sidebar-link sidebar-title link-nav {{ Request::is('dokumen*') ? 'active' : '' }}"
-                        href="{{ url('/dokumen') }}"><i data-feather="folder"> </i><span>Dokumen Pegawai</span></a>
-                    </li> --}}
 
                     <li class="sidebar-list">
                       <a class="sidebar-link sidebar-title link-nav" href="{{ url('/my-profile') }}"><i
@@ -252,7 +261,7 @@
           <div class="row">
             <div class="col-md-6 p-0 footer-left">
               <p class="mb-0">Copyright ©
-                <?php echo date("Y") ?>. All rights reserved.
+                <?php echo date('Y'); ?>. All rights reserved.
               </p>
             </div>
 
@@ -302,80 +311,80 @@
   <script src="{{ url('/js/app.js') }}"></script>
   <script>
     window.Echo.channel("messages").listen("NotifApproval", (event) => {
-            var user_id = {{ auth()->user()->id }};
-            if (event.user_id == user_id) {
-                if (event.type == "Approved") {
-                    Swal.fire({
-                        icon: "success",
-                        title: "Approved",
-                        text: event.notif,
-                        footer: "<a href=" + event.url + ">View Application</a>",
-                    });
-                } else if (event.type == "Approval") {
-                    Swal.fire({
-                        icon: "info",
-                        title: "",
-                        text: event.notif,
-                        footer: "<a href=" + event.url + ">View Application</a>",
-                    });
-                } else {
-                    Swal.fire({
-                        icon: "error",
-                        title: "Rejected",
-                        text: event.notif,
-                        footer: "<a href=" + event.url + "> q</a>",
-                    });
-                }
-                Push.create(event.notif);
-            }
-        });
+      var user_id = {{ auth()->user()->id }};
+      if (event.user_id == user_id) {
+        if (event.type == "Approved") {
+          Swal.fire({
+            icon: "success",
+            title: "Approved",
+            text: event.notif,
+            footer: "<a href=" + event.url + ">View Application</a>",
+          });
+        } else if (event.type == "Approval") {
+          Swal.fire({
+            icon: "info",
+            title: "",
+            text: event.notif,
+            footer: "<a href=" + event.url + ">View Application</a>",
+          });
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Rejected",
+            text: event.notif,
+            footer: "<a href=" + event.url + "> q</a>",
+          });
+        }
+        Push.create(event.notif);
+      }
+    });
   </script>
   <script>
     function getLocation() {
-          if (navigator.geolocation) {
-              navigator.geolocation.getCurrentPosition(showPosition);
-          } else {
-              x.innerHTML = "Geolocation is not supported by this browser.";
-          }
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition);
+      } else {
+        x.innerHTML = "Geolocation is not supported by this browser.";
       }
-      
-      function showPosition(position) {
-          $('#lat').val(position.coords.latitude);
-          $('#lat2').val(position.coords.latitude);
-          $('#long').val(position.coords.longitude);
-          $('#long2').val(position.coords.longitude);
-      }
-  
-      setInterval(getLocation, 1000);
+    }
+
+    function showPosition(position) {
+      $('#lat').val(position.coords.latitude);
+      $('#lat2').val(position.coords.latitude);
+      $('#long').val(position.coords.longitude);
+      $('#long2').val(position.coords.longitude);
+    }
+
+    setInterval(getLocation, 1000);
   </script>
   <script>
-    $(function(){
-          $('form').on('submit', function(){
-              $(':input[type="submit"]').prop('disabled', true);
-          })
+    $(function() {
+      $('form').on('submit', function() {
+        $(':input[type="submit"]').prop('disabled', true);
       })
-      $(function () {
-        $('.selectpicker').select2();
-        $('#mytable').DataTable( {
-            "responsive": true,
-            "paging": false, 
-            "info": false,
-            "scrollCollapse": true, 
-            "autoWidth": false,
-            'searching': false
-        });
+    })
+    $(function() {
+      $('.selectpicker').select2();
+      $('#mytable').DataTable({
+        "responsive": true,
+        "paging": false,
+        "info": false,
+        "scrollCollapse": true,
+        "autoWidth": false,
+        'searching': false
       });
+    });
   </script>
   <script>
     config = {
-          enableTime: true,
-          noCalendar: true,
-          dateFormat: "H:i",
-          time_24hr: true,
-      }
+      enableTime: true,
+      noCalendar: true,
+      dateFormat: "H:i",
+      time_24hr: true,
+    }
 
-      flatpickr("input[type=datetime-local]", config)
-      flatpickr("input[type=datetime]", {})
+    flatpickr("input[type=datetime-local]", config)
+    flatpickr("input[type=datetime]", {})
   </script>
   @stack('script')
   @include('sweetalert::alert')

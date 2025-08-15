@@ -2,6 +2,11 @@
 @section('isi')
   <div class="row">
     <div class="col-md-12">
+      @if ($user->Cuti->where('status_cuti', 'Pending')->count() > 0)
+        <div class="alert alert-warning" role="alert">
+          Masih ada cuti yang belum dikonfirmasi
+        </div>
+      @endif
       <div class="card">
         <form id="calculateForm" method="post" action="{{ url('/rekap-data/payroll/tambah') }}" enctype="multipart/form-data"
           class="p-4">

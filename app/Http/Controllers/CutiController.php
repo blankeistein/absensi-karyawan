@@ -154,13 +154,61 @@ class CutiController extends Controller
         $mulai = request()->input('mulai');
         $akhir = request()->input('akhir');
 
-        $cuti = Cuti::when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
+        $cuti = Cuti::where('nama_cuti', 'Cuti')->when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
             return $query->whereBetween('tanggal', [$mulai, $akhir]);
         })
             ->orderBy('id', 'desc')->paginate(10)->withQueryString();
 
         return view('cuti.datacuti', [
             'title' => 'Data Cuti Karyawan',
+            'data_cuti' => $cuti
+        ]);
+    }
+
+    public function dataIzinSakit()
+    {
+        $mulai = request()->input('mulai');
+        $akhir = request()->input('akhir');
+
+        $cuti = Cuti::where('nama_cuti', 'Izin Sakit')->when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
+            return $query->whereBetween('tanggal', [$mulai, $akhir]);
+        })
+            ->orderBy('id', 'desc')->paginate(10)->withQueryString();
+
+        return view('cuti.datacuti', [
+            'title' => 'Data Izin Sakit Karyawan',
+            'data_cuti' => $cuti
+        ]);
+    }
+
+    public function dataIzinPegawai()
+    {
+        $mulai = request()->input('mulai');
+        $akhir = request()->input('akhir');
+
+        $cuti = Cuti::where('nama_cuti', 'Izin Tidak Masuk')->when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
+            return $query->whereBetween('tanggal', [$mulai, $akhir]);
+        })
+            ->orderBy('id', 'desc')->paginate(10)->withQueryString();
+
+        return view('cuti.datacuti', [
+            'title' => 'Data Izin Sakit Karyawan',
+            'data_cuti' => $cuti
+        ]);
+    }
+
+    public function dataIzinLibur()
+    {
+        $mulai = request()->input('mulai');
+        $akhir = request()->input('akhir');
+
+        $cuti = Cuti::where('nama_cuti', 'Libur')->when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
+            return $query->whereBetween('tanggal', [$mulai, $akhir]);
+        })
+            ->orderBy('id', 'desc')->paginate(10)->withQueryString();
+
+        return view('cuti.datacuti', [
+            'title' => 'Data Izin Sakit Karyawan',
             'data_cuti' => $cuti
         ]);
     }
