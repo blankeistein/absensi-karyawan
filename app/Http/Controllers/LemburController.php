@@ -7,8 +7,10 @@ use App\Models\Lembur;
 use App\Models\Lokasi;
 use Illuminate\Http\Request;
 use App\Events\NotifApproval;
+use App\Exports\RekapLemburExport;
 use Illuminate\Support\Facades\Storage;
 use RealRashid\SweetAlert\Facades\Alert;
+use Maatwebsite\Excel\Facades\Excel;
 
 class LemburController extends Controller
 {
@@ -214,6 +216,57 @@ class LemburController extends Controller
             'user' => User::select('id', 'name')->where('is_admin', '!=', 'admin')->get(),
             'data_lembur' => $data_lembur->orderBy('tanggal', 'DESC')->paginate(50)->withQueryString()
         ]);
+    }
+
+    public function dataLemburExport(Request $request)
+    {
+        date_default_timezone_set('Asia/Jakarta');
+        $data_lembur = Lembur::select("*");
+
+        if (count($request->query) == 0) {
+            $tglskrg = date('Y-m-d');
+            $data_lembur = $data_lembur->where('tanggal', $tglskrg);
+        }
+
+        if ($request["mulai"] == null) {
+            $request["mulai"] = $request["akhir"];
+        }
+
+        if ($request["akhir"] == null) {
+            $request["akhir"] = $request["mulai"];
+        }
+
+        if ($request["user_id"]) {
+            $data_lembur = $data_lembur->where('user_id', $request["user_id"]);
+        }
+
+        if ($request["akhir"] != null || $request["mulai"] != null) {
+            $data_lembur = $data_lembur->whereBetween('tanggal', [$request["mulai"], $request["akhir"]]);
+        }
+
+        if ($request["status"] != null) {
+            $data_lembur = $data_lembur->where('status', $request["status"]);
+        }
+
+        $data_lembur = $data_lembur->orderBy('tanggal', 'DESC')->get()->map(function ($item, $index) {
+            return [
+                $index + 1,
+                $item->User->name,
+                $item->tanggal,
+                $item->jam_masuk,
+                $item->lat_masuk || $item->long_masuk ? '=HYPERLINK("' . "https://www.google.com/maps?q=" . $item->lat_masuk . ',' . $item->long_masuk . '", "Lihat Foto")' : "Tidak ada",
+                $item->foto_jam_masuk ? '=HYPERLINK("' . config('app.url') . '/storage' . $item->foto_jam_masuk . '", "Lihat Foto")' : 'Tidak ada',
+                $item->jam_keluar,
+                $item->lat_keluar || $item->long_keluar ? '=HYPERLINK("' . "https://www.google.com/maps?q=" . $item->lat_keluar . ',' . $item->long_keluar . '", "Lihat Foto")' : "Tidak ada",
+                $item->foto_jam_keluar ? '=HYPERLINK("' . config('app.url') . '/storage' . $item->foto_jam_keluar . '", "Lihat Foto")' : 'Tidak ada',
+                $item->status,
+                $item->notes,
+            ];
+        });
+
+        $range_date = $request["mulai"] && $request["akhir"] ? ' ' . $request["mulai"] . '-' . $request["akhir"] : '';
+
+        return Excel::download(new RekapLemburExport($data_lembur), 'Data Lembur' . $range_date . '.xlsx');
     }
 
     public function myLembur(Request $request)

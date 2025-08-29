@@ -123,6 +123,7 @@ Route::get('/lembur', [LemburController::class, 'index'])->middleware('auth');
 Route::post('/lembur/masuk', [LemburController::class, 'masuk'])->middleware('auth');
 Route::put('/lembur/pulang/{id}', [LemburController::class, 'pulang'])->middleware('auth');
 Route::get('/data-lembur', [LemburController::class, 'dataLembur'])->middleware('admin');
+Route::get('/data-lembur/export', [LemburController::class, 'dataLemburExport'])->middleware('admin');
 Route::post('/data-lembur/approval/{id}', [LemburController::class, 'approval'])->middleware('admin');
 Route::get('/my-lembur', [LemburController::class, 'myLembur'])->middleware('auth');
 

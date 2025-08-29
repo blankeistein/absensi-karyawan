@@ -121,7 +121,7 @@ class RekapIzinExport implements FromCollection, WithHeadings, WithColumnWidths,
                 $sheet->getStyle($dataRange)->setConditionalStyles($conditionalStyles);
 
                 // (Opsional) rata tengah beberapa kolom angka
-                foreach (['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'] as $col) {
+                foreach (['A', 'C', 'D', 'E', 'F', 'G'] as $col) {
                     $sheet->getStyle("{$col}2:{$col}{$highestRow}")
                         ->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
                 }
