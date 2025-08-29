@@ -9,6 +9,8 @@
           </div>
           <div class="col-md-6 p-0">
             <a href="{{ url('/rekap-data') }}" class="btn btn-danger btn-sm ms-2">Kembali</a>
+            <a href="{{ url('/rekap-data/export') }}{{ request()->getQueryString() ? '?' . request()->getQueryString() : '' }}"
+              class="btn btn-success btn-sm ms-2">Export</a>
           </div>
         </div>
       </div>
@@ -48,7 +50,7 @@
                   <th>No</th>
                   <th>Nama Pegawai</th>
                   <th>Cuti</th>
-                  <th>Izin Tidak Masuk</th>
+                  {{-- <th>Izin Tidak Masuk</th> --}}
                   <th>Izin Sakit</th>
                   <th>Hadir</th>
                   <th>Alfa</th>
@@ -72,9 +74,9 @@
                     <td>
                       {{ $user->cuti }} x
                     </td>
-                    <td>
+                    {{-- <td>
                       {{ $user->izin_tidak_masuk }} x
-                    </td>
+                    </td> --}}
                     <td>
                       {{ $user->izin_sakit }} x
                     </td>

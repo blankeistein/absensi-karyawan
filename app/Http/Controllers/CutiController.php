@@ -7,7 +7,10 @@ use App\Models\User;
 use App\Models\MappingShift;
 use Illuminate\Http\Request;
 use App\Events\NotifApproval;
+use App\Exports\RekapIzinExport;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class CutiController extends Controller
@@ -161,8 +164,34 @@ class CutiController extends Controller
 
         return view('cuti.datacuti', [
             'title' => 'Data Cuti Karyawan',
-            'data_cuti' => $cuti
+            'data_cuti' => $cuti,
+            'type' => 'cuti'
         ]);
+    }
+
+    public function dataCutiExport()
+    {
+        $mulai = request()->input('mulai');
+        $akhir = request()->input('akhir');
+
+        $cuti = Cuti::where('nama_cuti', 'Cuti')->when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
+            return $query->whereBetween('tanggal', [$mulai, $akhir]);
+        })
+            ->orderBy('id', 'desc')->get()->map(function ($item, $index) {
+                return [
+                    $index + 1,
+                    $item->User->name,
+                    Carbon::parse($item->tanggal)->format('d F Y'),
+                    $item->alasan_cuti,
+                    $item->foto_cuti ? '=HYPERLINK("' . config('app.url') . '/storage/' . $item->foto_cuti . '", "Lihat Foto")' : 'Tidak ada',
+                    $item->status_cuti,
+                    $item->catatan,
+                ];
+            });
+
+        $filename = $mulai && $akhir ? ' ' . $mulai . '-' . $akhir : '';
+
+        return Excel::download(new RekapIzinExport($cuti), 'Data Cuti' . $filename . '.xlsx');
     }
 
     public function dataIzinSakit()
@@ -176,26 +205,52 @@ class CutiController extends Controller
             ->orderBy('id', 'desc')->paginate(10)->withQueryString();
 
         return view('cuti.datacuti', [
-            'title' => 'Data Izin Sakit Karyawan',
-            'data_cuti' => $cuti
+            'title' => 'Data Izin Sakit',
+            'data_cuti' => $cuti,
+            'type' => 'izin-sakit'
         ]);
     }
 
-    public function dataIzinPegawai()
+    public function dataIzinSakitExport()
     {
         $mulai = request()->input('mulai');
         $akhir = request()->input('akhir');
 
-        $cuti = Cuti::where('nama_cuti', 'Izin Tidak Masuk')->when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
+        $cuti = Cuti::where('nama_cuti', 'Izin Sakit')->when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
             return $query->whereBetween('tanggal', [$mulai, $akhir]);
         })
-            ->orderBy('id', 'desc')->paginate(10)->withQueryString();
+            ->orderBy('id', 'desc')->get()->map(function ($item, $index) {
+                return [
+                    $index + 1,
+                    $item->User->name,
+                    Carbon::parse($item->tanggal)->format('d F Y'),
+                    $item->alasan_cuti,
+                    $item->foto_cuti ? '=HYPERLINK("' . config('app.url') . '/storage/' . $item->foto_cuti . '", "Lihat Foto")' : 'Tidak ada',
+                    $item->status_cuti,
+                    $item->catatan,
+                ];
+            });
 
-        return view('cuti.datacuti', [
-            'title' => 'Data Izin Sakit Karyawan',
-            'data_cuti' => $cuti
-        ]);
+        $filename = $mulai && $akhir ? ' ' . $mulai . '-' . $akhir : '';
+
+        return Excel::download(new RekapIzinExport($cuti), 'Data Izin Sakit' . $filename . '.xlsx');
     }
+
+    // public function dataIzinPegawai()
+    // {
+    //     $mulai = request()->input('mulai');
+    //     $akhir = request()->input('akhir');
+
+    //     $cuti = Cuti::where('nama_cuti', 'Izin Tidak Masuk')->when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
+    //         return $query->whereBetween('tanggal', [$mulai, $akhir]);
+    //     })
+    //         ->orderBy('id', 'desc')->paginate(10)->withQueryString();
+
+    //     return view('cuti.datacuti', [
+    //         'title' => 'Data Izin',
+    //         'data_cuti' => $cuti
+    //     ]);
+    // }
 
     public function dataIzinLibur()
     {
@@ -208,9 +263,35 @@ class CutiController extends Controller
             ->orderBy('id', 'desc')->paginate(10)->withQueryString();
 
         return view('cuti.datacuti', [
-            'title' => 'Data Izin Sakit Karyawan',
-            'data_cuti' => $cuti
+            'title' => 'Data Libur',
+            'data_cuti' => $cuti,
+            'type' => 'libur'
         ]);
+    }
+
+    public function dataLiburExport()
+    {
+        $mulai = request()->input('mulai');
+        $akhir = request()->input('akhir');
+
+        $cuti = Cuti::where('nama_cuti', 'Libur')->when($mulai && $akhir, function ($query) use ($mulai, $akhir) {
+            return $query->whereBetween('tanggal', [$mulai, $akhir]);
+        })
+            ->orderBy('id', 'desc')->get()->map(function ($item, $index) {
+                return [
+                    $index + 1,
+                    $item->User->name,
+                    Carbon::parse($item->tanggal)->format('d F Y'),
+                    $item->alasan_cuti,
+                    $item->foto_cuti ? '=HYPERLINK("' . config('app.url') . '/storage/' . $item->foto_cuti . '", "Lihat Foto")' : 'Tidak ada',
+                    $item->status_cuti,
+                    $item->catatan,
+                ];
+            });
+
+        $filename = $mulai && $akhir ? ' ' . $mulai . '-' . $akhir : '';
+
+        return Excel::download(new RekapIzinExport($cuti), 'Data Libur' . $filename . '.xlsx');
     }
 
     public function tambahAdmin()
@@ -227,6 +308,7 @@ class CutiController extends Controller
         $data_user = User::findOrfail($id);
 
         $izin_cuti = $data_user->izin_cuti;
+        $izin_cuti = $data_user->izin_cuti;
         $izin_lainnya = $data_user->izin_lainnya;
         $izin_telat = $data_user->izin_telat;
         $izin_pulang_cepat = $data_user->izin_pulang_cepat;
@@ -234,20 +316,28 @@ class CutiController extends Controller
         $data_cuti = array(
             [
                 'nama' => 'Cuti',
-                'nama_cuti' => 'Cuti (' . $izin_cuti . ')'
+                'nama_cuti' => 'Cuti'
             ],
             [
-                'nama' => 'Izin Tidak Masuk',
-                'nama_cuti' => 'Izin Tidak Masuk (' . $izin_lainnya . ')'
+                'nama' => 'Izin Sakit',
+                'nama_cuti' => 'Izin Sakit'
             ],
             [
-                'nama' => 'Izin Terlambat',
-                'nama_cuti' => 'Izin Terlambat (' . $izin_telat . ')'
+                'nama' => 'Libur',
+                'nama_cuti' => 'Libur'
             ],
-            [
-                'nama' => 'Izin Pulang Cepat',
-                'nama_cuti' => 'Izin Pulang Cepat (' . $izin_pulang_cepat . ')'
-            ]
+            // [
+            //     'nama' => 'Izin Tidak Masuk',
+            //     'nama_cuti' => 'Izin Tidak Masuk (' . $izin_lainnya . ')'
+            // ],
+            // [
+            //     'nama' => 'Izin Terlambat',
+            //     'nama_cuti' => 'Izin Terlambat (' . $izin_telat . ')'
+            // ],
+            // [
+            //     'nama' => 'Izin Pulang Cepat',
+            //     'nama_cuti' => 'Izin Pulang Cepat (' . $izin_pulang_cepat . ')'
+            // ]
         );
 
         echo "<option value='' selected>Pilih Cuti</option>";

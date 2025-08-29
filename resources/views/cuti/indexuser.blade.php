@@ -24,10 +24,10 @@
                       'nama' => 'Cuti',
                       'nama_cuti' => 'Cuti (' . $izin_cuti . ')',
                   ],
-                  [
-                      'nama' => 'Izin Tidak Masuk',
-                      'nama_cuti' => 'Izin Tidak Masuk (' . $izin_lainnya . ')',
-                  ],
+                  // [
+                  //     'nama' => 'Izin Tidak Masuk',
+                  //     'nama_cuti' => 'Izin Tidak Masuk (' . $izin_lainnya . ')',
+                  // ],
                   [
                       'nama' => 'Izin Sakit',
                       'nama_cuti' => 'Izin Sakit (' . $izin_sakit . ')',

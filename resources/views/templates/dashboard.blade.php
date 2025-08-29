@@ -221,11 +221,6 @@
                     </li>
 
                     <li class="sidebar-list">
-                      <a class="sidebar-link sidebar-title link-nav" href="{{ url('/data-izin-pegawai') }}"><i
-                          data-feather="calendar"> </i><span>Ijin Tidak Masuk</span></a>
-                    </li>
-
-                    <li class="sidebar-list">
                       <a class="sidebar-link sidebar-title link-nav" href="{{ url('/data-libur') }}"><i
                           data-feather="calendar"> </i><span>Libur</span></a>
                     </li>

@@ -111,7 +111,6 @@ class GenerateMappingShiftCommand extends Command
         DB::beginTransaction();
         try {
             // Alokasikan hari untuk Izin, Sakit, dan Lainnya
-            $this->allocateDays($dates, $jumlahIzin, 'Izin Tidak Masuk', $user->id);
             $this->allocateDays($dates, $jumlahSakit, 'Izin Sakit', $user->id);
             $this->allocateDays($dates, $jumlahCuti, 'Cuti', $user->id);
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\RekapDataExport;
 use App\Models\Cuti;
 use App\Models\User;
 use App\Models\Lembur;
@@ -11,6 +12,7 @@ use App\Models\Payroll;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class RekapDataController extends Controller
@@ -97,6 +99,68 @@ class RekapDataController extends Controller
             'tanggal_mulai' => $mulai,
             'tanggal_akhir' => $akhir
         ]);
+    }
+
+    public function export()
+    {
+        request()->validate([
+            'mulai' => 'required',
+            'akhir' => 'required',
+        ]);
+
+        date_default_timezone_set('Asia/Jakarta');
+
+        $mulai = request()->input('mulai');
+        $akhir = request()->input('akhir');
+
+        $rekap = User::orderBy('name', 'ASC')
+            ->with([
+                'Cuti' => function ($query) use ($mulai, $akhir) {
+                    $query->whereBetween('tanggal', [$mulai, $akhir]);
+                },
+                'MappingShift' => function ($query) use ($mulai, $akhir) {
+                    $query->whereBetween('tanggal', [$mulai, $akhir]);
+                },
+                'Lembur' => function ($query) use ($mulai, $akhir) {
+                    $query->whereBetween('tanggal', [$mulai, $akhir]);
+                }
+            ])
+            ->where('is_admin', '!=', 'admin')->paginate(100);
+
+        $rekap = $rekap->map(function ($item, $index) use ($mulai, $akhir) {
+            $cuti = $item->Cuti->where('nama_cuti', 'Cuti')->where('status_cuti', 'Diterima')->count();
+            // $izin_tidak_masuk = $item->Cuti->where('nama_cuti', 'Izin Tidak Masuk')->where('status_cuti', 'Diterima')->count();
+            $izin_sakit = $item->Cuti->where('nama_cuti', 'Izin Sakit')->where('status_cuti', 'Diterima')->count();
+            $libur = $item->Cuti->where('nama_cuti', 'Libur')->where('status_cuti', 'Diterima')->count();
+            $masuk = $item->MappingShift->where('status_absen', 'Masuk')->count();
+
+            $period = CarbonPeriod::create($mulai, $akhir);
+            $jumlah_hari = $period->count();
+            $alfa = $jumlah_hari - $masuk - $libur - $izin_sakit - $cuti;
+
+            $telat = $item->MappingShift->sum('telat');
+            $total_telat = $item->MappingShift->where('telat', '>', 0)->count();
+
+            $pulang_cepat = $item->MappingShift->sum('pulang_cepat');
+            $total_pulang_cepat = $item->MappingShift->where('pulang_cepat', '>', 0)->count();
+
+            return [
+                $index + 1,
+                $item->name,
+                (string) $cuti,
+                (string) $izin_sakit,
+                // (string) $izin_tidak_masuk,
+                (string) $libur,
+                (string) $masuk,
+                (string) $alfa,
+                (string) $telat,
+                (string) $pulang_cepat,
+                (string) $item->Lembur->where('status', 'Approved')->count(),
+                (string) round((($masuk + $libur) / $jumlah_hari) * 100, 2),
+            ];
+        });
+
+        return Excel::download(new RekapDataExport($rekap), 'laporan_kehadiran.xlsx');
     }
 
     public function payroll($id)

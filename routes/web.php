@@ -128,6 +128,7 @@ Route::get('/my-lembur', [LemburController::class, 'myLembur'])->middleware('aut
 
 Route::get('/rekap-data', [RekapDataController::class, 'index'])->middleware('admin');
 Route::get('/rekap-data/get-data', [RekapDataController::class, 'getData'])->middleware('admin');
+Route::get('/rekap-data/export', [RekapDataController::class, 'export'])->middleware('admin');
 Route::get('/rekap-data/payroll/{id}', [RekapDataController::class, 'payroll'])->middleware('admin');
 Route::post('/rekap-data/payroll/tambah', [RekapDataController::class, 'tambahPayroll'])->middleware('admin');
 
@@ -140,12 +141,15 @@ Route::get('/data-cuti', [CutiController::class, 'dataCuti'])->middleware('admin
 Route::get('/data-cuti/tambah', [CutiController::class, 'tambahAdmin'])->middleware('admin');
 Route::post('/data-cuti/getuserid', [CutiController::class, 'getUserId'])->middleware('admin');
 Route::post('/data-cuti/proses-tambah', [CutiController::class, 'tambahAdminProses'])->middleware('admin');
+Route::get('/data-cuti/export', [CutiController::class, 'dataCutiExport'])->middleware('admin');
 Route::delete('/data-cuti/delete/{id}', [CutiController::class, 'deleteAdmin'])->middleware('admin');
 Route::get('/data-cuti/edit/{id}', [CutiController::class, 'editAdmin'])->middleware('admin');
 Route::put('/data-cuti/edit-proses/{id}', [CutiController::class, 'editAdminProses'])->middleware('admin');
 Route::get('/data-izin-sakit', [CutiController::class, 'dataIzinSakit'])->middleware('admin');
-Route::get('/data-izin-pegawai', [CutiController::class, 'dataIzinPegawai'])->middleware('admin');
+Route::get('/data-izin-sakit/export', [CutiController::class, 'dataIzinSakitExport'])->middleware('admin');
+// Route::get('/data-izin-pegawai', [CutiController::class, 'dataIzinPegawai'])->middleware('admin');
 Route::get('/data-libur', [CutiController::class, 'dataIzinLibur'])->middleware('admin');
+Route::get('/data-libur/export', [CutiController::class, 'dataLiburExport'])->middleware('admin');
 Route::get('/my-profile', [KaryawanController::class, 'myProfile'])->middleware('auth');
 Route::put('/my-profile/update/{id}', [KaryawanController::class, 'myProfileUpdate'])->middleware('auth');
 Route::get('/my-profile/edit-password', [KaryawanController::class, 'editPassMyProfile'])->middleware('auth');
