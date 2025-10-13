@@ -90,14 +90,30 @@ class CutiController extends Controller
         $users = User::where('is_admin', 'admin')->get();
         foreach ($users as $user) {
             $type = 'Approval';
-            $notif = 'Pengajuan Cuti Dari ' . auth()->user()->name . ' Butuh Approval Anda';
-            $url = url('/data-cuti?mulai=' . $request["tanggal_mulai"] . '&akhir=' . $request["tanggal_akhir"]);
+            $notif = 'Pengajuan ' . $validatedData['nama_cuti'] . ' Dari ' . auth()->user()->name . ' Butuh Approval Anda';
+
+            switch ($request->nama_cuti) {
+                case 'Cuti':
+                    $type_slug = 'cuti';
+                    break;
+                case 'Izin Sakit':
+                    $type_slug = 'izin-sakit';
+                    break;
+                case 'Libur':
+                    $type_slug = 'libur';
+                    break;
+                default:
+                    $type_slug = 'cuti';
+                    break;
+            };
+
+            $url = url('/data-' . $type_slug . '?mulai=' . $request["tanggal_mulai"] . '&akhir=' . $request["tanggal_akhir"]);
 
             $user->messages = [
                 'user_id'   =>  auth()->user()->id,
                 'from'   =>  auth()->user()->name,
                 'message'   =>  $notif,
-                'action'   =>  '/data-cuti?mulai=' . $request["tanggal_mulai"] . '&akhir=' . $request["tanggal_akhir"]
+                'action'   =>  '/data-' . $type_slug . '?mulai=' . $request["tanggal_mulai"] . '&akhir=' . $request["tanggal_akhir"]
             ];
             $user->notify(new \App\Notifications\UserNotification);
 
@@ -294,11 +310,27 @@ class CutiController extends Controller
         return Excel::download(new RekapIzinExport($cuti), 'Data Libur' . $filename . '.xlsx');
     }
 
-    public function tambahAdmin()
+    public function tambahAdmin(string $type)
     {
+        switch ($type) {
+            case 'cuti':
+                $name = 'Cuti';
+                break;
+            case 'izin-sakit':
+                $name = 'Izin Sakit';
+                break;
+            case 'libur':
+                $name = 'Libur';
+                break;
+            default:
+                $name = 'Cuti';
+                break;
+        }
+
         return view('cuti.tambahadmin', [
-            'title' => 'Tambah Cuti Pegawai',
-            'data_user' => User::select('id', 'name')->get()
+            'title' => 'Tambah ' . $name . ' Pegawai',
+            'data_user' => User::select('id', 'name')->get(),
+            'type' => $type,
         ]);
     }
 
@@ -371,6 +403,8 @@ class CutiController extends Controller
         $interval = new \DateInterval('P1D'); //referensi : https://en.wikipedia.org/wiki/ISO_8601#Durations
         $daterange = new \DatePeriod($begin, $interval, $end);
 
+        $type_slug = 'cuti';
+
         foreach ($daterange as $date) {
             $request["tanggal"] = $date->format("Y-m-d");
 
@@ -389,9 +423,23 @@ class CutiController extends Controller
             }
 
             Cuti::create($validatedData);
+            switch ($request->nama_cuti) {
+                case 'Cuti':
+                    $type_slug = 'cuti';
+                    break;
+                case 'Izin Sakit':
+                    $type_slug = 'izin-sakit';
+                    break;
+                case 'Libur':
+                    $type_slug = 'libur';
+                    break;
+                default:
+                    $type_slug = 'cuti';
+                    break;
+            };
         }
 
-        return redirect('/data-cuti')->with('success', 'Data Berhasil di Tambahkan');
+        return redirect('/data-' . $type_slug)->with('success', 'Data Berhasil di Tambahkan');
     }
 
     public function deleteAdmin($id)
@@ -463,6 +511,22 @@ class CutiController extends Controller
                 $user->update([
                     'izin_sakit' => $user->izin_sakit + 1
                 ]);
+
+                if ($mapping_shift) {
+                    $mapping_shift->update([
+                        'status_absen' => $request["nama_cuti"]
+                    ]);
+                } else {
+                    MappingShift::create([
+                        'user_id' => $cuti->user_id,
+                        'tanggal' => $cuti->tanggal,
+                        'status_absen' => $request["nama_cuti"]
+                    ]);
+                }
+            } else if ($request["nama_cuti"] == "Libur") {
+                // $user->update([
+                //     'izin_libur' => $user->izin_libur + 1
+                // ]);
 
                 if ($mapping_shift) {
                     $mapping_shift->update([
@@ -548,6 +612,21 @@ class CutiController extends Controller
         }
 
         $request->session()->flash('success', 'Data Berhasil di Update');
-        return redirect('/data-cuti');
+        switch ($request->nama_cuti) {
+            case 'Cuti':
+                $type_slug = 'cuti';
+                break;
+            case 'Izin Sakit':
+                $type_slug = 'izin-sakit';
+                break;
+            case 'Libur':
+                $type_slug = 'libur';
+                break;
+            default:
+                $type_slug = 'cuti';
+                break;
+        };
+
+        return redirect('/data-' . $type_slug);
     }
 }

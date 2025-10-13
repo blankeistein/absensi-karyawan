@@ -10,7 +10,7 @@
           <div class="col-md-6 p-0">
             <a href="{{ url('/data-' . $type . '/export') }}{{ request()->getQueryString() ? '?' . request()->getQueryString() : '' }}"
               class="btn btn-success btn-sm ms-2">Export</a>
-            <a class="btn btn-primary btn-sm" href="{{ url('/data-cuti/tambah') }}">+ Tambah</a>
+            <a class="btn btn-primary btn-sm" href="{{ url('/data-' . $type . '/tambah') }}">+ Tambah</a>
           </div>
         </div>
       </div>

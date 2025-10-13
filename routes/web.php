@@ -139,12 +139,12 @@ Route::delete('/cuti/delete/{id}', [CutiController::class, 'delete'])->middlewar
 Route::get('/cuti/edit/{id}', [CutiController::class, 'edit'])->middleware('auth');
 Route::put('/cuti/proses-edit/{id}', [CutiController::class, 'editProses'])->middleware('auth');
 Route::get('/data-cuti', [CutiController::class, 'dataCuti'])->middleware('admin');
-Route::get('/data-cuti/tambah', [CutiController::class, 'tambahAdmin'])->middleware('admin');
+Route::get('/data-{type}/tambah', [CutiController::class, 'tambahAdmin'])->middleware('admin')->where('type', '(cuti|izin-sakit|libur)');
 Route::post('/data-cuti/getuserid', [CutiController::class, 'getUserId'])->middleware('admin');
 Route::post('/data-cuti/proses-tambah', [CutiController::class, 'tambahAdminProses'])->middleware('admin');
 Route::get('/data-cuti/export', [CutiController::class, 'dataCutiExport'])->middleware('admin');
 Route::delete('/data-cuti/delete/{id}', [CutiController::class, 'deleteAdmin'])->middleware('admin');
-Route::get('/data-cuti/edit/{id}', [CutiController::class, 'editAdmin'])->middleware('admin');
+Route::get('/data-{type}/edit/{id}', [CutiController::class, 'editAdmin'])->middleware('admin')->where('type', '(cuti|izin-sakit|libur)');
 Route::put('/data-cuti/edit-proses/{id}', [CutiController::class, 'editAdminProses'])->middleware('admin');
 Route::get('/data-izin-sakit', [CutiController::class, 'dataIzinSakit'])->middleware('admin');
 Route::get('/data-izin-sakit/export', [CutiController::class, 'dataIzinSakitExport'])->middleware('admin');
