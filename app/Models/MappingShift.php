@@ -21,6 +21,11 @@ class MappingShift extends Model
         return $this->belongsTo(Shift::class);
     }
 
+    public function Lokasi()
+    {
+        return $this->belongsTo(Lokasi::class, 'location_id');
+    }
+
     public static function dataAbsen()
     {
         date_default_timezone_set('Asia/Jakarta');

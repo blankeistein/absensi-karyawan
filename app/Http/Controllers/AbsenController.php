@@ -42,15 +42,19 @@ class AbsenController extends Controller
             $tanggal = $tglskrg;
         }
 
+        $locations = Lokasi::all();
+
         if (auth()->user()->is_admin == 'admin') {
             return view('absen.index', [
                 'title' => 'Absen',
-                'shift_karyawan' => MappingShift::where('user_id', $user_login)->where('tanggal', $tanggal)->first()
+                'shift_karyawan' => MappingShift::where('user_id', $user_login)->where('tanggal', $tanggal)->first(),
+                'locations' => $locations,
             ]);
         } else {
             return view('absen.indexUser2', [
                 'title' => 'Absen',
-                'shift_karyawan' => MappingShift::where('user_id', $user_login)->where('tanggal', $tanggal)->first()
+                'shift_karyawan' => MappingShift::where('user_id', $user_login)->where('tanggal', $tanggal)->first(),
+                'locations' => $locations
             ]);
         }
     }
@@ -137,6 +141,8 @@ class AbsenController extends Controller
                     'status_absen' => 'required'
                 ]);
             }
+
+            $validatedData['location_id'] = $request->location_id;
 
             MappingShift::where('id', $id)->update($validatedData);
 
