@@ -68,10 +68,19 @@ class AbsenController extends Controller
     {
         date_default_timezone_set('Asia/Jakarta');
 
-        $lat_kantor = auth()->user()->Lokasi->lat_kantor;
-        $long_kantor = auth()->user()->Lokasi->long_kantor;
-        $radius = auth()->user()->Lokasi->radius;
-        $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
+        if ($request['location_id']) {
+            $location = Lokasi::findOrFail($request['location_id']);
+            $lat_kantor = $location->lat_kantor;
+            $long_kantor = $location->long_kantor;
+            $radius = $location->radius;
+            $nama_lokasi = $location->nama_lokasi;
+        } else {
+            $lat_kantor = auth()->user()->Lokasi->lat_kantor;
+            $long_kantor = auth()->user()->Lokasi->long_kantor;
+            $radius = auth()->user()->Lokasi->radius;
+            $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
+        }
+
 
         if ($request["lat_absen"] == NULL || $request["long_absen"] == NULL) {
             $request->session()->flash('error', 'Lokasi mu tidak valid');
@@ -83,6 +92,7 @@ class AbsenController extends Controller
         $long = floatval($request["long_absen"]);
 
         $request["jarak_masuk"] = $this->distance($lat, $long, $lat_kantor, $long_kantor, "K") * 1000;
+        // dd($request["jarak_masuk"] > $radius);
 
         $request["jam_absen"] = date('H:i');
 
@@ -123,6 +133,7 @@ class AbsenController extends Controller
             if ($mapping_shift->lock_location == 1) {
                 $validatedData = $request->validate([
                     'jam_absen' => 'required',
+                    'location_id' => 'required',
                     'telat' => 'nullable',
                     'foto_jam_absen' => 'required',
                     'lat_absen' => 'required',
@@ -133,6 +144,7 @@ class AbsenController extends Controller
             } else {
                 $validatedData = $request->validate([
                     'jam_absen' => 'required',
+                    'location_id' => 'required',
                     'telat' => 'nullable',
                     'foto_jam_absen' => 'required',
                     'lat_absen' => 'required',
@@ -158,10 +170,20 @@ class AbsenController extends Controller
         date_default_timezone_set('Asia/Jakarta');
         $request["jam_pulang"] = date('H:i');
 
-        $lat_kantor = auth()->user()->Lokasi->lat_kantor;
-        $long_kantor = auth()->user()->Lokasi->long_kantor;
-        $radius = auth()->user()->Lokasi->radius;
-        $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
+        $mapping_shift = MappingShift::find($id);
+
+        if ($mapping_shift->location_id) {
+            $location = Lokasi::findOrFail($mapping_shift->location_id);
+            $lat_kantor = $location->lat_kantor;
+            $long_kantor = $location->long_kantor;
+            $radius = $location->radius;
+            $nama_lokasi = $location->nama_lokasi;
+        } else {
+            $lat_kantor = auth()->user()->Lokasi->lat_kantor;
+            $long_kantor = auth()->user()->Lokasi->long_kantor;
+            $radius = auth()->user()->Lokasi->radius;
+            $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
+        }
 
         if ($request["lat_pulang"] == NULL || $request["long_pulang"] == NULL) {
             $request->session()->flash('error', 'Lokasi mu tidak valid');
@@ -174,7 +196,7 @@ class AbsenController extends Controller
 
         $request["jarak_pulang"] = $this->distance($lat, $long, $lat_kantor, $long_kantor, "K") * 1000;
 
-        $mapping_shift = MappingShift::find($id);
+
 
         if ($request["jarak_pulang"] > $radius && $mapping_shift->lock_location == 1) {
             Alert::error('Diluar Jangkauan', 'Lokasi Anda Diluar Radius ' . $nama_lokasi);
