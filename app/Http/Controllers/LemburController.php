@@ -36,15 +36,19 @@ class LemburController extends Controller
             $tanggal = $tglskrg;
         }
 
+        $locations = Lokasi::all();
+
         if (auth()->user()->is_admin == 'admin') {
             return view('lembur.index', [
                 'title' => 'Absen Lembur',
-                'lembur' => Lembur::where('user_id', $user_login)->where('tanggal', $tanggal)->get()
+                'lembur' => Lembur::where('user_id', $user_login)->where('tanggal', $tanggal)->get(),
+                'locations' => $locations
             ]);
         } else {
             return view('lembur.indexuser2', [
                 'title' => 'Absen Lembur',
                 'lembur' => Lembur::where('user_id', $user_login)->where('tanggal', $tanggal)->get(),
+                'locations' => $locations,
             ]);
         }
     }
@@ -71,10 +75,18 @@ class LemburController extends Controller
     {
         date_default_timezone_set('Asia/Jakarta');
 
-        $lat_kantor = auth()->user()->Lokasi->lat_kantor;
-        $long_kantor = auth()->user()->Lokasi->long_kantor;
-        $radius = auth()->user()->Lokasi->radius;
-        $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
+        if ($request['location_id']) {
+            $location = Lokasi::findOrFail($request['location_id']);
+            $lat_kantor = $location->lat_kantor;
+            $long_kantor = $location->long_kantor;
+            $radius = $location->radius;
+            $nama_lokasi = $location->nama_lokasi;
+        } else {
+            $lat_kantor = auth()->user()->Lokasi->lat_kantor;
+            $long_kantor = auth()->user()->Lokasi->long_kantor;
+            $radius = auth()->user()->Lokasi->radius;
+            $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
+        }
 
         $request["jarak_masuk"] = $this->distance($request["lat_masuk"], $request["long_masuk"], $lat_kantor, $long_kantor, "K") * 1000;
 
@@ -96,6 +108,7 @@ class LemburController extends Controller
             $validatedData = $request->validate([
                 'user_id' => 'required',
                 'tanggal' => 'required',
+                'location_id' => 'required',
                 'jam_masuk' => 'required',
                 'foto_jam_masuk' => 'required',
                 'lat_masuk' => 'required',
@@ -103,6 +116,8 @@ class LemburController extends Controller
                 'jarak_masuk' => 'required',
                 'status' => 'required'
             ]);
+
+            $validatedData['location_id'] = $request->location_id;
 
             Lembur::create($validatedData);
 
@@ -116,11 +131,22 @@ class LemburController extends Controller
     {
         date_default_timezone_set('Asia/Jakarta');
 
-        $lat_kantor = auth()->user()->Lokasi->lat_kantor;
-        $long_kantor = auth()->user()->Lokasi->long_kantor;
-        $radius = auth()->user()->Lokasi->radius;
-        $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
+        $lembur = Lembur::find($id);
 
+        if ($lembur->location_id) {
+            $location = Lokasi::findOrFail($lembur->location_id);
+            $lat_kantor = $location->lat_kantor;
+            $long_kantor = $location->long_kantor;
+            $radius = $location->radius;
+            $nama_lokasi = $location->nama_lokasi;
+        } else {
+            $lat_kantor = auth()->user()->Lokasi->lat_kantor;
+            $long_kantor = auth()->user()->Lokasi->long_kantor;
+            $radius = auth()->user()->Lokasi->radius;
+            $nama_lokasi = auth()->user()->Lokasi->nama_lokasi;
+        }
+
+        dd($lembur->location_id);
         $request["jarak_keluar"] = $this->distance($request["lat_keluar"], $request["long_keluar"], $lat_kantor, $long_kantor, "K") * 1000;
 
         if ($request["jarak_keluar"] > $radius) {
