@@ -45,6 +45,7 @@ class AbsenExport implements FromQuery, WithColumnFormatting, WithMapping, WithH
     {
         return [
             'Nama Pegawai',
+            'Lokasi',
             'Shift',
             'Tanggal',
             'Jam Masuk',
@@ -91,6 +92,7 @@ class AbsenExport implements FromQuery, WithColumnFormatting, WithMapping, WithH
 
         return [
             $model->name,
+            $model->Lokasi->nama_lokasi ?? "",
             $shift_name,
             $model->tanggal ?? '-',
             $model->jam_absen ? $model->jam_absen : '-',
